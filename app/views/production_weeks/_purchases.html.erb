@@ -1,0 +1,28 @@
+<section class="card" aria-labelledby="purchases-title">
+  <div class="card-header"><h2 id="purchases-title">Ingredients &amp; purchasing</h2><span class="text-xs text-muted">Order-by dates from supplier lead times</span></div>
+  <% if plan["ingredients"].empty? %>
+    <div class="empty">Nothing to buy for this run.</div>
+  <% else %>
+    <div class="overflow-x-auto">
+      <table>
+        <thead><tr><th class="th">Ingredient</th><th class="th num">Needed</th><th class="th num">On hand</th><th class="th">Buy</th><th class="th">Supplier</th><th class="th">Order by</th></tr></thead>
+        <tbody>
+          <% plan["ingredients"].each do |i| %>
+            <tr class="tr">
+              <td class="td"><p class="whitespace-nowrap font-medium"><%= i["name"] %></p><p class="text-xs text-muted">For <%= i["stage"] == "ferment" ? "fermentation" : "flavouring" %> · <%= day(i["needed_on"]) %></p></td>
+              <td class="td num"><%= grams(i["required"], i["unit"]) %></td>
+              <td class="td num text-muted"><%= grams(i["on_hand"], i["unit"]) %></td>
+              <td class="td whitespace-nowrap"><%= i["packs"].to_i.positive? ? "#{i['packs'].to_i} × #{i['pack_label']}" : tag.span("In stock", class: "text-muted") %></td>
+              <td class="td whitespace-nowrap text-muted"><%= i["supplier"] %></td>
+              <td class="td">
+                <% if i["packs"].to_i.positive? %>
+                  <span class="<%= i['late'] ? 'badge-red' : 'badge-neutral' %>"><%= day(i["order_by"]) %><%= " · late" if i["late"] %></span>
+                <% else %>–<% end %>
+              </td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    </div>
+  <% end %>
+</section>

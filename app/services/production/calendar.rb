@@ -22,6 +22,13 @@ module Production
       friday
     end
 
+    # The run happening this week (in production Mon–Thu, delivering Friday),
+    # or the next one once this week's Friday has passed.
+    def self.current_delivery_date(today = Date.current)
+      friday = delivery_friday_for(today)
+      friday < today ? friday + 7 : friday
+    end
+
     def initialize(delivery_date)
       @delivery_date = delivery_date.to_date
     end

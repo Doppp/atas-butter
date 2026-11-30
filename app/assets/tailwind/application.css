@@ -42,7 +42,7 @@
 @utility btn-danger { @apply btn border border-red-200 bg-white text-red-700 hover:bg-red-50 focus-visible:outline-red-600; }
 @utility btn-sm { @apply px-2.5 py-1.5 text-xs; }
 
-@utility badge { @apply inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-medium ring-1 ring-inset; }
+@utility badge { @apply inline-flex items-center gap-1 whitespace-nowrap rounded-full px-2 py-0.5 text-xs font-medium ring-1 ring-inset; }
 @utility badge-neutral { @apply badge bg-stone-50 text-stone-700 ring-stone-200; }
 @utility badge-accent { @apply badge bg-accent-50 text-accent-800 ring-accent-200; }
 @utility badge-green { @apply badge bg-emerald-50 text-emerald-800 ring-emerald-200; }
@@ -54,10 +54,10 @@
     focus:border-accent-500 focus:outline-none focus:ring-2 focus:ring-accent-200; }
 @utility label { @apply mb-1 block text-xs font-medium text-muted; }
 
-@utility th { @apply px-4 py-2.5 text-left text-xs font-medium uppercase tracking-wide text-muted; }
+@utility th { @apply whitespace-nowrap px-4 py-2.5 text-left text-xs font-medium uppercase tracking-wide text-muted; }
 @utility td { @apply px-4 py-3 align-middle; }
 @utility tr { @apply border-t border-line; }
-@utility num { @apply text-right tabular-nums; }
+@utility num { @apply whitespace-nowrap text-right tabular-nums; }
 
 @utility stat-label { @apply text-xs font-medium uppercase tracking-wide text-muted; }
 @utility stat-value { @apply mt-1 text-2xl font-semibold tabular-nums tracking-tight; }

@@ -1,0 +1,64 @@
+<% friday = @week.delivery_date %>
+<% content_for :title, "Production · #{day(friday, '%-d %b')}" %>
+<%= turbo_frame_tag "production_week", data: { turbo_action: "advance" } do %>
+  <header class="mb-8 flex flex-wrap items-end justify-between gap-4">
+    <div>
+      <p class="text-sm text-muted">Production run</p>
+      <div class="mt-1 flex items-center gap-3">
+        <%= link_to production_week_path((friday - 7).iso8601), class: "btn-ghost btn-sm", aria: { label: "Previous week" }, data: { shortcut: "[" } do %><%= icon :arrow_left, class: "size-4" %><% end %>
+        <h1>Delivery <%= day(friday, "%A %-d %B") %></h1>
+        <%= link_to production_week_path((friday + 7).iso8601), class: "btn-ghost btn-sm", aria: { label: "Next week" }, data: { shortcut: "]" } do %><%= icon :arrow_right, class: "size-4" %><% end %>
+        <%= status_badge @week.status %>
+      </div>
+      <p class="mt-1.5 text-sm text-muted">
+        <% if @week.draft? %>
+          Draft: computed live from <%= pluralize(@plan.dig("orders", "count"), "order") %>.
+        <% else %>
+          Approved <%= l(@week.approved_at, format: "%a %-d %b, %H:%M") if @week.approved_at %> by <%= @week.approved_by %>. Snapshot of <%= pluralize(@plan.dig("orders", "count"), "order") %>.
+        <% end %>
+        <span class="kbd">[</span> <span class="kbd">]</span> to switch weeks
+      </p>
+    </div>
+    <div class="flex items-center gap-2">
+      <% if @week.draft? %>
+        <%= button_to "Approve plan", approve_production_week_path(friday.iso8601), class: "btn-primary", form: { data: { turbo_frame: "_top" } },
+              data: { shortcut: "a" }, title: "Approve (a)", disabled: @plan.dig("orders", "count").zero? %>
+      <% elsif @week.status == "approved" %>
+        <%= button_to "Reopen", reopen_production_week_path(friday.iso8601), class: "btn-secondary", form: { data: { turbo_frame: "_top" } } %>
+      <% end %>
+    </div>
+  </header>
+
+  <% if @plan["warnings"].any? %>
+    <section class="mb-6 card border-accent-200" aria-labelledby="warnings-title">
+      <div class="card-header"><h2 id="warnings-title" class="flex items-center gap-2"><%= icon :alert, class: "size-4 text-accent-600" %> Needs attention</h2><span class="text-xs text-muted"><%= pluralize(@plan["warnings"].size, "item") %></span></div>
+      <ul class="divide-y divide-line">
+        <% @plan["warnings"].each do |w| %>
+          <li class="flex items-start gap-3 px-5 py-3 text-sm"><%= status_badge w["severity"] %><span><%= w["message"] %></span></li>
+        <% end %>
+      </ul>
+    </section>
+  <% end %>
+
+  <%= render "timeline", plan: @plan %>
+
+  <section class="mb-6 grid grid-cols-2 gap-4 lg:grid-cols-5">
+    <% t = @plan["totals"] %>
+    <% [ [ "Orders", @plan.dig("orders", "count") ], [ "Slabs", t["slabs"] ], [ "Butter needed", grams(t["butter_g"]) ],
+         [ "Churns", "#{t['churns']} / #{Production::Settings.current.max_churns_per_week}" ], [ "Cream", grams(@plan["batches"].sum { |b| b["cream_g"] }) ] ].each do |label, value| %>
+      <div class="card px-5 py-4"><p class="stat-label"><%= label %></p><p class="stat-value"><%= value %></p></div>
+    <% end %>
+  </section>
+
+  <div class="grid items-start gap-6 lg:grid-cols-3">
+    <div class="space-y-6 lg:col-span-2">
+      <%= render "flavours", plan: @plan %>
+      <%= render "slots", plan: @plan %>
+    </div>
+    <div class="space-y-6">
+      <%= render "batches", plan: @plan %>
+      <%= render "stock", plan: @plan %>
+    </div>
+  </div>
+  <div class="mt-6"><%= render "purchases", plan: @plan %></div>
+<% end %>

@@ -1,0 +1,29 @@
+<section class="card" aria-labelledby="batches-title">
+  <div class="card-header"><h2 id="batches-title">Churn batches</h2><span class="text-xs text-muted"><%= grams(Production::Settings.current.raw_butter_per_churn_g) %> per churn</span></div>
+  <div class="divide-y divide-line">
+    <% plan["batches"].each do |b| %>
+      <% need = b["butter_needed_g"].to_f %>
+      <div class="px-5 py-4">
+        <div class="flex items-baseline justify-between">
+          <p class="text-sm font-medium capitalize"><%= b["base"] %> base</p>
+          <p class="text-sm tabular-nums"><span class="font-semibold"><%= b["churns"] %></span> <span class="text-muted"><%= "churn".pluralize(b["churns"]) %></span></p>
+        </div>
+        <p class="mt-0.5 text-xs text-muted"><%= b["flavours"].presence&.join(" · ") || "Nothing to make" %></p>
+        <% if need.positive? %>
+          <% supply = b["raw_butter_g"].to_f + b["stock_used_g"].to_f %>
+          <div class="meter mt-3" role="img" aria-label="<%= grams(need) %> needed of <%= grams(supply) %> available">
+            <div class="flex h-full">
+              <div class="h-full bg-stone-400" style="width: <%= (100 * b['stock_used_g'].to_f / supply).round(1) %>%"></div>
+              <div class="h-full bg-accent-500" style="width: <%= (100 * (need - b['stock_used_g'].to_f) / supply).round(1) %>%"></div>
+            </div>
+          </div>
+          <dl class="mt-2 grid grid-cols-3 gap-2 text-xs">
+            <div><dt class="text-muted">Needed</dt><dd class="font-medium tabular-nums"><%= grams(need) %></dd></div>
+            <div><dt class="text-muted">From stock</dt><dd class="font-medium tabular-nums"><%= grams(b["stock_used_g"]) %></dd></div>
+            <div><dt class="text-muted">Leftover</dt><dd class="font-medium tabular-nums"><%= grams(b["leftover_g"]) %></dd></div>
+          </dl>
+        <% end %>
+      </div>
+    <% end %>
+  </div>
+</section>

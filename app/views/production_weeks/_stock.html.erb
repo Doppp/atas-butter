@@ -1,0 +1,20 @@
+<section class="card" aria-labelledby="stock-title">
+  <div class="card-header"><h2 id="stock-title">Butter stock</h2><span class="text-xs text-muted">Oldest used first</span></div>
+  <% if plan["stock"].empty? %>
+    <p class="px-5 py-4 text-sm text-muted">No carried-over butter is usable for this run.</p>
+  <% else %>
+    <ul class="divide-y divide-line">
+      <% plan["stock"].each do |s| %>
+        <li class="px-5 py-3 text-sm">
+          <div class="flex justify-between"><span class="font-medium"><%= s["source"] %></span><span class="tabular-nums"><%= grams(s["used_g"]) %> <span class="text-muted">of <%= grams(s["available_g"]) %></span></span></div>
+          <p class="text-xs text-muted">Churned <%= day(s["churned_on"]) %> · usable until <%= day(s["usable_until"]) %></p>
+        </li>
+      <% end %>
+    </ul>
+  <% end %>
+  <% cf = plan["carry_forward"] %>
+  <div class="border-t border-line bg-stone-50/60 px-5 py-3 text-xs text-muted rounded-b-xl">
+    Carries forward <span class="font-medium text-ink"><%= grams(cf["grams"]) %></span> of fresh butter, usable until <%= day(cf["usable_until"]) %>.
+    Best before for this run: <span class="font-medium text-ink"><%= day(plan["best_before"]) %></span>.
+  </div>
+</section>

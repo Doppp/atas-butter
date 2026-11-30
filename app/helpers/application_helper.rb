@@ -56,10 +56,15 @@ module ApplicationHelper
 
   def money(cents) = number_to_currency(cents.to_i / 100.0, unit: "$", precision: 2)
 
+  # Quantities for people: 1.25 kg, 340 g, 4.5 g, 2.9 blocks, "–" for zero.
   def grams(value, unit = "g")
     v = value.to_f
+    return "–" if v.zero?
     return "#{number_with_precision(v / 1000, precision: 2)} kg" if unit == "g" && v.abs >= 1000
-    "#{number_with_precision(v, precision: v.abs < 10 ? 2 : 0, delimiter: ',')} #{unit}"
+    precision = v.abs >= 100 || v == v.round ? 0 : (unit == "block" || v.abs >= 10 ? 1 : 2)
+    shown = number_with_precision(v, precision:, delimiter: ",")
+    unit = unit.pluralize if unit == "block" && v != 1
+    "#{shown} #{unit}"
   end
 
   def day(date, format = "%a %-d %b") = date.respond_to?(:strftime) ? date.strftime(format) : Date.iso8601(date.to_s).strftime(format)

@@ -1,0 +1,28 @@
+<section class="card" aria-labelledby="flavours-title">
+  <div class="card-header"><h2 id="flavours-title">What to make</h2><span class="text-xs text-muted">Recipes from the Butter Calculator</span></div>
+  <% if plan["flavours"].empty? %>
+    <div class="empty"><%= icon :box, class: "size-6 text-stone-300" %>No orders for this run yet.</div>
+  <% else %>
+    <% ingredient_names = Ingredient.pluck(:key, :name).to_h %>
+    <% units = Ingredient.pluck(:key, :unit).to_h %>
+    <div class="overflow-x-auto">
+      <table>
+        <thead><tr><th class="th">Flavour</th><th class="th">Base</th><th class="th num">50 g</th><th class="th num">25 g</th><th class="th num">Butter</th><th class="th">Inclusions</th></tr></thead>
+        <tbody>
+          <% plan["flavours"].each do |f| %>
+            <% inclusions = plan["lines"].select { |l| l["flavour"] == f["code"] }.flat_map { |l| l["ingredients"].to_a }
+                              .group_by(&:first).transform_values { |v| v.sum(&:last) } %>
+            <tr class="tr">
+              <td class="td whitespace-nowrap font-medium"><%= f["name"] %></td>
+              <td class="td"><span class="<%= f['base'] == 'salted' ? 'badge-accent' : 'badge-neutral' %>"><%= f["base"] %></span></td>
+              <td class="td num"><%= f.dig("packs", "50") || "–" %></td>
+              <td class="td num"><%= f.dig("packs", "25") || "–" %></td>
+              <td class="td num font-medium"><%= grams(f["butter_g"]) %></td>
+              <td class="td text-xs text-muted"><%= inclusions.map { |k, v| "#{ingredient_names[k]} #{grams(v, units[k])}" }.join(" · ").presence || "none" %></td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    </div>
+  <% end %>
+</section>

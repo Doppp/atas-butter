@@ -28,6 +28,12 @@ class Production::CalendarTest < ActiveSupport::TestCase
     assert_equal FRIDAY, Cal.next_open_delivery_date(Time.zone.parse("2026-12-04 15:00")) # Friday after its own cut-off
   end
 
+  test "the current run is this week's Friday until it has passed" do
+    assert_equal FRIDAY, Cal.current_delivery_date(Date.new(2026, 12, 7))
+    assert_equal FRIDAY, Cal.current_delivery_date(FRIDAY)
+    assert_equal FRIDAY + 7, Cal.current_delivery_date(FRIDAY + 1)
+  end
+
   test "supplier order-by dates count back working days" do
     monday = Date.new(2026, 12, 7)
     assert_equal Date.new(2026, 12, 3), Cal.order_by(monday, 2)  # Thu, skipping the weekend

@@ -1,6 +1,6 @@
 module Production
   # The weekly production rhythm, anchored on the delivery Friday:
-  #   Sun 23:59 order cut-off → Mon ferment → Wed churn → Thu flavour & pack → Fri deliver/pickup.
+  #   Sat 23:59 order cut-off → Mon ferment → Wed churn → Thu flavour & pack → Fri deliver/pickup.
   # Slots from Monday to Sunday of that week belong to the Friday's production run
   # (Mon–Thu round forward to Friday, Sat/Sun pickups round back to it).
   class Calendar
@@ -45,15 +45,17 @@ module Production
       end
     end
 
-    # Latest weekday to place a supplier order so it arrives by `needed_on`.
-    def self.order_by(needed_on, lead_time_days)
+    # Latest day to place a supplier order so it arrives by `needed_on`.
+    # Lead time counts working days unless the supplier also delivers at weekends.
+    def self.order_by(needed_on, lead_time_days, weekends: false)
+      weekend = ->(d) { !weekends && (d.saturday? || d.sunday?) }
       day = needed_on
       remaining = lead_time_days
       while remaining.positive?
         day -= 1
-        remaining -= 1 unless day.saturday? || day.sunday?
+        remaining -= 1 unless weekend.(day)
       end
-      day -= 1 while day.saturday? || day.sunday?
+      day -= 1 while weekend.(day)
       day
     end
   end

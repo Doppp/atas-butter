@@ -12,7 +12,7 @@ module ActiveSupport
     setup { Catalog::Loader.call }
 
     # A delivery Friday used across tests: ferment Mon 7 Dec, churn Wed 9, pack Thu 10,
-    # order cut-off Sun 6 Dec 23:59.
+    # order cut-off Sat 5 Dec 23:59.
     FRIDAY = Date.new(2026, 12, 11)
 
     def slot(date: FRIDAY, kind: "delivery", window: "14:00-19:00", capacity: 250)

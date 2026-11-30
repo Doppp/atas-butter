@@ -11,9 +11,10 @@
 suppliers:
   - key: island_dairy
     name: Island Dairy Co. (demo)
-    lead_time_days: 2
-    order_cutoff: "16:00"
+    lead_time_days: 1
+    order_cutoff: "20:00"
     min_order_cents: 0
+    delivers_weekends: true
   - key: pantry_wholesale
     name: Pantry Wholesale (demo)
     lead_time_days: 1
@@ -36,6 +37,8 @@ suppliers:
     min_order_cents: 0
 
 # needed_at: the production stage the ingredient must be on hand for.
+# on_hand: demo stock of shelf-stable goods. Stock is a static figure; consumption
+# and goods-received are not modelled yet (see README, "What's not production-ready").
 ingredients:
   - key: cream
     name: Fresh cream (38% fat)
@@ -61,6 +64,7 @@ ingredients:
     pack_size: 1000
     pack_label: 1 kg bag
     pack_price_cents: 400
+    on_hand: 3000
   - key: sea_salt_flakes
     name: Sea salt flakes
     unit: g
@@ -69,6 +73,7 @@ ingredients:
     pack_size: 250
     pack_label: 250 g tub
     pack_price_cents: 1600
+    on_hand: 750
   - key: yuzu_paste
     name: Yuzu paste
     unit: g
@@ -85,6 +90,7 @@ ingredients:
     pack_size: 10
     pack_label: 10-block pack
     pack_price_cents: 900
+    on_hand: 20
   - key: kombu_paste
     name: Kombu paste
     unit: g
@@ -101,6 +107,7 @@ ingredients:
     pack_size: 500
     pack_label: 500 ml tin
     pack_price_cents: 1500
+    on_hand: 1000
   - key: mala_paste
     name: Mala paste
     unit: ml
@@ -109,6 +116,7 @@ ingredients:
     pack_size: 250
     pack_label: 250 ml jar
     pack_price_cents: 1200
+    on_hand: 500
 
 flavours:
   - code: US

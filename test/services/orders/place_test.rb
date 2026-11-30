@@ -38,9 +38,9 @@ class Orders::PlaceTest < ActiveSupport::TestCase
     end
   end
 
-  test "orders after Sunday's cut-off are refused" do
+  test "orders after Saturday's cut-off are refused" do
     r = place(items: [ { sku: "KB-50", quantity: 1 } ], slot: slot(date: Date.new(2026, 12, 4)))
-    assert_match(/closed at Sun 29 Nov 23:59/, r.errors.join)
+    assert_match(/closed at Sat 28 Nov 23:59/, r.errors.join)
   end
 
   test "manual and B2B orders can override with a recorded reason; Shopify cannot" do

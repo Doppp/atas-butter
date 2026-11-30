@@ -5,7 +5,8 @@ shared: &shared
   delivery_weekday: friday
   # Days relative to the delivery Friday.
   stages:
-    order_cutoff: { offset_days: -5, time: "23:59", label: "Order cut-off" }   # Sunday night
+    # Saturday night, so the dairy order (Sunday, for Monday's fermentation) uses final numbers.
+    order_cutoff: { offset_days: -6, time: "23:59", label: "Order cut-off" }   # Saturday night
     ferment:      { offset_days: -4, label: "Culture cream (fermentation starts)" }  # Monday
     churn:        { offset_days: -2, label: "Churn into raw butter" }               # Wednesday
     flavour:      { offset_days: -1, label: "Flavour, shape & pack" }               # Thursday

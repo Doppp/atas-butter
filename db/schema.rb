@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_30_000005) do
+ActiveRecord::Schema[8.1].define(version: 2026_11_30_000006) do
   create_table "butter_allocations", force: :cascade do |t|
     t.integer "butter_lot_id", null: false
     t.integer "production_week_id", null: false
@@ -236,6 +236,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_30_000005) do
     t.integer "min_order_cents", default: 0, null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.boolean "delivers_weekends", default: false, null: false
     t.index ["key"], name: "index_suppliers_on_key", unique: true
   end
 

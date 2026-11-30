@@ -32,7 +32,7 @@ module Catalog
     def load_suppliers
       @data.fetch("suppliers").to_h do |s|
         rec = Supplier.find_or_initialize_by(key: s["key"])
-        rec.update!(s.slice("name", "lead_time_days", "order_cutoff", "min_order_cents"))
+        rec.update!(s.slice("name", "lead_time_days", "order_cutoff", "min_order_cents", "delivers_weekends").reverse_merge("delivers_weekends" => false))
         [ s["key"], rec ]
       end
     end
@@ -40,7 +40,7 @@ module Catalog
     def load_ingredients(suppliers)
       @data.fetch("ingredients").to_h do |i|
         rec = Ingredient.find_or_initialize_by(key: i["key"])
-        rec.update!(i.slice("name", "unit", "needed_at", "pack_size", "pack_label", "pack_price_cents")
+        rec.update!(i.slice("name", "unit", "needed_at", "pack_size", "pack_label", "pack_price_cents", "on_hand").reverse_merge("on_hand" => 0)
                      .merge(supplier: suppliers.fetch(i["supplier"])))
         [ i["key"], rec ]
       end

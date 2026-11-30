@@ -119,7 +119,7 @@ module Production
       shortfall = [ qty - ing.on_hand, 0 ].max
       packs = shortfall.zero? ? 0 : (shortfall / ing.pack_size).ceil
       needed_on = calendar.date_for(ing.needed_at)
-      order_by = Calendar.order_by(needed_on, ing.supplier.lead_time_days)
+      order_by = Calendar.order_by(needed_on, ing.supplier.lead_time_days, weekends: ing.supplier.delivers_weekends)
       cutoff = Time.zone.parse("#{order_by} #{ing.supplier.order_cutoff}")
       late = packs.positive? && now > cutoff
       if late
@@ -172,7 +172,7 @@ module Production
     end
 
     def check_cutoff
-      return if calendar.accepting_orders?(now)
+      return if calendar.accepting_orders?(now) || now.to_date > delivery_date
       @warnings << Warning.new(code: "after_cutoff", severity: "info",
         message: "The order cut-off (#{calendar.order_cutoff_at.strftime('%a %-d %b %H:%M')}) has passed; this plan covers production in progress.")
     end

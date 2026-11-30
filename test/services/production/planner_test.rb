@@ -60,7 +60,7 @@ class Production::PlannerTest < ActiveSupport::TestCase
     assert_equal Date.new(2026, 12, 7), p.schedule.find { |s| s[:stage] == "ferment" }[:date]
     cream = p.ingredient(:cream)
     assert_equal Date.new(2026, 12, 7), cream[:needed_on]   # needed for Monday's fermentation
-    assert_equal Date.new(2026, 12, 3), cream[:order_by]    # 2 working days' lead time
+    assert_equal Date.new(2026, 12, 6), cream[:order_by]    # Sunday, after Saturday's cut-off: dairy delivers 7 days
     kombu = p.ingredient(:kombu_paste)
     assert_equal Date.new(2026, 12, 10), kombu[:needed_on]  # needed for Thursday's flavouring
     assert_equal Date.new(2026, 12, 7), kombu[:order_by]    # 3 working days
@@ -77,6 +77,7 @@ class Production::PlannerTest < ActiveSupport::TestCase
   end
 
   test "warns about late purchases, churn capacity, slot capacity, MOQ and buttermilk" do
+    Ingredient.find_by!(key: "sea_salt_flakes").update!(on_hand: 0)
     create_order(items: { "KB-50" => 260, "BM" => 30, "SA-50" => 10 })
     p = plan(now: Time.zone.parse("2026-12-07 08:00"))      # Monday morning: too late for 3-day lead items
     assert_includes p.warning_codes, "late_purchase"

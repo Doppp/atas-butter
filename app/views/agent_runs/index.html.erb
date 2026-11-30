@@ -1,12 +1,16 @@
 <%= turbo_stream_from "agent_runs" %>
-<%= page_header "Agent Runs", "Every run is logged: inputs, each attempt's output, rule checks, latency, retries and errors." do %>
+<%= page_header "Agent Runs", "Every run is logged: inputs, each attempt's output, rule checks, latency, retries and errors. Average run time: #{@stats[:avg_latency_ms] ? "#{number_with_delimiter(@stats[:avg_latency_ms])} ms" : '–'}." do %>
   <%= link_to failures_agent_runs_path, class: "btn-secondary" do %><%= icon :alert, class: "size-4" %> Needs attention<% end %>
 <% end %>
 
 <section class="mb-6 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5">
-  <% [ [ "Runs", @stats[:total] ], [ "Succeeded", @stats[:success_rate] ? "#{@stats[:success_rate]}%" : "–" ], [ "First try", @stats[:first_try_rate] ? "#{@stats[:first_try_rate]}%" : "–" ],
-       [ "Fallbacks", @stats[:fallback] ], [ "Avg latency", @stats[:avg_latency_ms] ? "#{number_with_delimiter(@stats[:avg_latency_ms])} ms" : "–" ] ].each do |label, v| %>
-    <div class="card px-5 py-4"><p class="stat-label"><%= label %></p><p class="stat-value"><%= v %></p></div>
+  <% pct = ->(v) { v ? "#{v}%" : "–" } %>
+  <% [ [ "Runs", @stats[:total], "finished" ],
+       [ "First try", pct.(@stats[:first_try_rate]), "right without a retry" ],
+       [ "Approved by people", pct.(@stats[:approval_rate]), "#{@stats[:approved]} approved · #{@stats[:rejected]} rejected" ],
+       [ "Caught & retried", @stats[:total] - @stats[:first_try] - @stats[:fallback] - @stats[:failed], "fixed after the rules objected" ],
+       [ "Fallbacks", @stats[:fallback] + @stats[:failed], "rules-only answer or no answer" ] ].each do |label, v, sub| %>
+    <div class="card px-5 py-4"><p class="stat-label"><%= label %></p><p class="stat-value"><%= v %></p><p class="mt-0.5 text-xs text-muted"><%= sub %></p></div>
   <% end %>
 </section>
 

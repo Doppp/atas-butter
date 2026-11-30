@@ -16,7 +16,7 @@ class DashboardController < ApplicationController
     @weekly_revenue = weeks.map { |f| [ f, Production::Calendar.slot_dates_for(f).sum { |d| paid.fetch(d, 0) } ] }
 
     @pending = Proposal.pending.count
-    @agent = AgentRunsController.stats
+    @agent = AgentRun.stats
     @attention = attention_items
     @recent_runs = AgentRun.live.recent.includes(:subject).limit(5)
   end

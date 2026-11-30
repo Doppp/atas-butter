@@ -156,7 +156,15 @@ flowchart LR
 5. **People decide.** Anything that changes production or reaches a customer waits in
    **Approvals**. Approving applies it in a transaction; rejecting requires a reason,
    which is logged.
-6. **Everything is observable.** Each run records its inputs, prompt, every attempt
+6. **Two numbers summarise the agent** (Dashboard and Agent Runs):
+   - **First try:** how often its first answer passes every rule, i.e. how good it is
+     on its own.
+   - **Approved by people:** how often a person approves what reaches them, i.e.
+     whether valid answers are also useful.
+
+   "Valid after retries" isn't a headline: with retries and a rules fallback it's
+   near 100% by design.
+7. **Everything is observable.** Each run records its inputs, prompt, every attempt
    (latency, raw output, injected fault, rule errors), notes, proposals and decisions.
    **Agent Runs**, **Needs attention** and **Evals** show it. Status streams into the
    page over Turbo Streams while the run works in a background job.

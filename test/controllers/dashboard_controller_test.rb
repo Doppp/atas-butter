@@ -14,6 +14,9 @@ class DashboardControllerTest < ActionDispatch::IntegrationTest
     create_order(items: { "KB-50" => 300 }, slot: slot(kind: "pickup", window: "13:00-18:00", capacity: 120))
     get root_path
     assert_select ".stat-value", "2"
+    assert_select ".stat-label", "Agent first try"
+    assert_select ".stat-label", "Approved by people"
+    assert_select ".stat-label", text: "Agent success", count: 0
     assert_select "#revenue-title"
     assert_select "details summary", "Table view"
     assert_select "li[aria-label^='Kombu: 304']"

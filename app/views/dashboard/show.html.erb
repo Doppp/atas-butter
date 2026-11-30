@@ -3,14 +3,17 @@
   <%= link_to approvals_path, class: "btn-primary" do %>Review <%= pluralize(@pending, "approval") %><% end %>
 <% end %>
 
-<section class="mb-6 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5">
+<section class="mb-6 grid grid-cols-2 gap-4 sm:grid-cols-3 xl:grid-cols-6">
   <% max_slot = @slot_usage.max_by { |_, used, cap| cap.zero? ? 0 : used / cap } %>
   <% tiles = [
        [ "Orders this week", @orders_this_week, "live orders for #{day(@friday, '%-d %b')}" ],
        [ "Revenue this week", money(@revenue_this_week), "paid only" ],
        [ "Fullest slot", max_slot ? "#{(100 * max_slot[1] / [ max_slot[2], 1 ].max).round}%" : "–", max_slot ? "#{max_slot[0]} · #{max_slot[1].round(1).to_s.sub(/\.0\z/, '')}/#{max_slot[2]}" : "no bookings" ],
        [ "Pending approvals", @pending, "agent proposals" ],
-       [ "Agent success", @agent[:success_rate] ? "#{@agent[:success_rate]}%" : "–", @agent[:first_try_rate] ? "#{@agent[:first_try_rate]}% on the first try" : "no runs yet" ]
+       [ "Agent first try", @agent[:first_try_rate] ? "#{@agent[:first_try_rate]}%" : "–",
+         @agent[:total].positive? ? "#{@agent[:first_try]} of #{@agent[:total]} runs right without help" : "no runs yet" ],
+       [ "Approved by people", @agent[:approval_rate] ? "#{@agent[:approval_rate]}%" : "–",
+         (@agent[:approved] + @agent[:rejected]).positive? ? "#{@agent[:approved]} approved · #{@agent[:rejected]} rejected" : "nothing decided yet" ]
      ] %>
   <% tiles.each do |label, value, sub| %>
     <div class="card px-5 py-4"><p class="stat-label"><%= label %></p><p class="stat-value"><%= value %></p><p class="mt-0.5 text-xs text-muted"><%= sub %></p></div>

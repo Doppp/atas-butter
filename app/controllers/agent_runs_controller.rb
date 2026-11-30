@@ -6,7 +6,7 @@ class AgentRunsController < ApplicationController
     scope = scope.where(task: params[:task]) if AgentRun::TASKS.include?(params[:task])
     scope = scope.where(status: params[:status]) if AgentRun::STATUSES.include?(params[:status])
     @page = paginate(scope)
-    @stats = AgentRunsController.stats
+    @stats = AgentRun.stats
   end
 
   def failures
@@ -32,19 +32,6 @@ class AgentRunsController < ApplicationController
     end
   rescue ArgumentError, ActiveRecord::RecordNotFound, KeyError => e
     redirect_back_or_to agent_runs_path, alert: "Couldn't start the agent: #{e.message}"
-  end
-
-  def self.stats(scope = AgentRun.live)
-    finished = scope.where(status: %w[succeeded fallback failed])
-    total = finished.count
-    first_try = finished.where(status: "succeeded").select(&:first_try?).size
-    {
-      total:, succeeded: finished.where(status: "succeeded").count, fallback: finished.where(status: "fallback").count,
-      failed: finished.where(status: "failed").count,
-      success_rate: total.zero? ? nil : (100.0 * finished.where(status: "succeeded").count / total).round,
-      first_try_rate: total.zero? ? nil : (100.0 * first_try / total).round,
-      avg_latency_ms: finished.average(:latency_ms)&.round
-    }
   end
 
   private

@@ -1,0 +1,5 @@
+#!/bin/sh
+# Stop if any sensitive file type is staged.
+bad=$(git diff --cached --name-only | grep -Ei '\.(xlsx|xls|key|sqlite3)$|(^|/)\.env($|\.)|^private/' | grep -v '^\.env\.example$')
+if [ -n "$bad" ]; then echo "STOP: sensitive files staged:"; echo "$bad"; exit 1; fi
+echo "staged-file check OK ($(git diff --cached --name-only | wc -l | tr -d ' ') files)"

@@ -1,0 +1,7 @@
+<%= turbo_frame_tag dom_id(@slot, :capacity), class: "flex items-center gap-2" do %>
+  <%= form_with model: @slot, class: "flex items-center gap-2" do |f| %>
+    <%= f.number_field :capacity_slabs, class: "input w-24 text-right", min: 0, autofocus: true, aria: { label: "Capacity in slabs" } %>
+    <%= f.submit "Save", class: "btn-primary btn-sm" %>
+    <%= link_to "Cancel", delivery_slots_path, class: "btn-ghost btn-sm" %>
+  <% end %>
+<% end %>

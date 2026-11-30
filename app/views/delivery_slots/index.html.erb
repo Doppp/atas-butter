@@ -1,0 +1,33 @@
+<%= page_header "Delivery Slots", "Capacity is in slab-equivalents (50 g = 1, 25 g = ½). It's checked before any order is confirmed." %>
+
+<div class="space-y-6">
+  <% @fridays.each do |friday| %>
+    <% slots = @slots_by_friday[friday] || [] %>
+    <section class="card" aria-labelledby="week-<%= friday %>">
+      <div class="card-header">
+        <h2 id="week-<%= friday %>">Week of <%= day(friday, "%A %-d %B") %></h2>
+        <%= link_to "Production plan →", production_week_path(friday.iso8601), class: "text-sm text-accent-700 hover:underline" %>
+      </div>
+      <% if slots.empty? %>
+        <p class="px-5 py-4 text-sm text-muted">No slots.</p>
+      <% else %>
+        <ul class="divide-y divide-line">
+          <% slots.each do |slot| %>
+            <%= render "slot", slot:, load: @loads[friday][slot.id] %>
+          <% end %>
+        </ul>
+      <% end %>
+    </section>
+  <% end %>
+
+  <section class="card">
+    <div class="card-header"><h2>Add a slot</h2></div>
+    <%= form_with model: @new_slot, class: "grid gap-4 p-5 sm:grid-cols-5 sm:items-end" do |f| %>
+      <div><%= f.label :date, class: "label" %><%= f.date_field :date, class: "input", required: true %></div>
+      <div><%= f.label :kind, class: "label" %><%= f.select :kind, DeliverySlot::KINDS.map { |k| [ k.capitalize, k ] }, {}, class: "input" %></div>
+      <div><%= f.label :window, class: "label" %><%= f.text_field :window, class: "input", pattern: "\\d{2}:\\d{2}-\\d{2}:\\d{2}", required: true %></div>
+      <div><%= f.label :capacity_slabs, "Capacity", class: "label" %><%= f.number_field :capacity_slabs, class: "input", min: 0, required: true %></div>
+      <%= f.submit "Add slot", class: "btn-secondary" %>
+    <% end %>
+  </section>
+</div>

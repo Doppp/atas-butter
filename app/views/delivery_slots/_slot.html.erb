@@ -1,0 +1,15 @@
+<% used = load&.slabs.to_f %>
+<% pct = slot.capacity_slabs.zero? ? (used.positive? ? 100 : 0) : 100.0 * used / slot.capacity_slabs %>
+<li id="<%= dom_id(slot) %>" class="grid items-center gap-4 px-5 py-3.5 sm:grid-cols-[10rem_1fr_auto]">
+  <div>
+    <p class="text-sm font-medium"><%= slot.kind.capitalize %> <span class="font-normal text-muted"><%= slot.window %></span></p>
+    <p class="text-xs text-muted"><%= day(slot.date) %> · <%= pluralize(load&.orders.to_i, "order") %></p>
+  </div>
+  <div>
+    <div class="meter"><div class="meter-bar <%= 'bg-red-500' if pct > 100 %>" style="width: <%= [ pct, 100 ].min.round(1) %>%"></div></div>
+  </div>
+  <%= turbo_frame_tag dom_id(slot, :capacity), class: "flex items-center gap-3" do %>
+    <span class="text-sm tabular-nums <%= 'font-semibold text-red-700' if pct > 100 %>"><%= used.round(1).to_s.sub(/\.0\z/, "") %> / <%= slot.capacity_slabs %></span>
+    <%= link_to "Edit", edit_delivery_slot_path(slot), class: "btn-ghost btn-sm", aria: { label: "Edit capacity for #{slot.label}" } %>
+  <% end %>
+</li>

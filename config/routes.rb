@@ -10,6 +10,7 @@ Rails.application.routes.draw do
       post :cancel
     end
   end
+  resources :delivery_slots, only: %i[index create edit update]
   resources :imports, only: %i[index show create] do
     collection do
       post :sample

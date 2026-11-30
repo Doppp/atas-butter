@@ -36,7 +36,7 @@
             <% @page.records.each do |o| %>
               <tr class="tr hover:bg-stone-50/60" id="<%= dom_id(o) %>">
                 <td class="td"><%= link_to o.number, order_path(o), class: "font-medium text-ink hover:text-accent-700", data: { turbo_frame: "_top" } %><p class="text-xs text-muted"><%= l(o.placed_at, format: "%-d %b %H:%M") %></p></td>
-                <td class="td"><p><%= o.customer.name %></p><p class="text-xs text-muted"><%= o.customer.email %></p></td>
+                <td class="td"><p><%= o.customer.display_name %></p><p class="text-xs text-muted"><%= o.customer.masked_email %></p></td>
                 <td class="td whitespace-nowrap"><%= day(o.delivery_slot.date) %> <span class="text-xs text-muted"><%= o.delivery_slot.kind %></span></td>
                 <td class="td"><span class="badge-neutral"><%= o.channel.humanize %></span></td>
                 <td class="td"><%= status_badge o.status, label: (o.pending_payment? && o.payment_due_at&.past? ? "Overdue" : nil) %></td>

@@ -1,0 +1,12 @@
+<%= turbo_frame_tag dom_id(order, :contact) do %>
+  <% c = order.customer %>
+  <% if revealed %>
+    <p><%= c.name %><br><span class="text-muted"><%= c.email %></span><% if c.phone.present? %><br><span class="text-muted"><%= c.phone %></span><% end %></p>
+    <p class="text-muted">Postcode <%= order.postcode.presence || "–" %></p>
+    <p class="text-xs text-muted">Shown just now. Contact detail views are logged.</p>
+  <% else %>
+    <p><%= c.display_name %><br><span class="text-muted"><%= c.masked_email %></span><% if c.masked_phone %><br><span class="text-muted"><%= c.masked_phone %></span><% end %></p>
+    <p class="text-muted">Postcode <%= order.postcode.present? ? "#{order.postcode[0, 2]}••••" : "–" %></p>
+    <%= button_to "Show contact details", contact_order_path(order), method: :get, class: "btn-secondary btn-sm", form: { data: { turbo_frame: dom_id(order, :contact) } } %>
+  <% end %>
+<% end %>

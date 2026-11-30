@@ -82,7 +82,7 @@ module Agent
         message = Message.create!(order:, kind:, channel: "email", subject: output["subject"], body: output["body"],
                                   status: "draft", in_reply_to: inbound)
         [ Proposal.create!(agent_run: run, kind: "message", subject: message, from_fallback:,
-                           summary: "#{kind.humanize} to #{order.customer.name} for #{order.number}",
+                           summary: "#{kind.humanize} for #{order.number} (#{order.customer.display_name})",
                            payload: output.merge("order_number" => order.number, "kind" => kind)) ]
       end
 

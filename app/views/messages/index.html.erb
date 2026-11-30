@@ -21,7 +21,7 @@
           <li class="flex items-start gap-4 px-5 py-3.5 hover:bg-stone-50/60">
             <div class="min-w-0 flex-1">
               <p class="text-sm"><%= link_to (m.subject.presence || m.body.truncate(70)), message_path(m), class: "font-medium hover:text-accent-700", data: { turbo_frame: "_top" } %></p>
-              <p class="mt-0.5 truncate text-xs text-muted"><%= m.direction == "inbound" ? "From" : "To" %> <%= m.order.customer.name %> · <%= m.order.number %> · <%= m.kind.humanize %></p>
+              <p class="mt-0.5 truncate text-xs text-muted"><%= m.direction == "inbound" ? "From" : "To" %> <%= m.order.customer.display_name %> · <%= m.order.number %> · <%= m.kind.humanize %></p>
             </div>
             <div class="shrink-0 text-right">
               <%= status_badge m.status %>

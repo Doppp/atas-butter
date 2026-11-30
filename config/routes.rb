@@ -6,6 +6,7 @@ Rails.application.routes.draw do
   resources :orders, only: %i[index show new create] do
     collection { post :quote }
     member do
+      get :contact
       post :mark_paid
       post :cancel
     end

@@ -20,6 +20,13 @@ class OrdersController < ApplicationController
     @order = Order.includes(line_items: [ :sku, { components: :sku } ]).find(params[:id])
   end
 
+  # Full contact details, on request only. Each reveal is written to the log.
+  def contact
+    order = Order.includes(:customer).find(params[:id])
+    Rails.logger.info("[privacy] contact details viewed for order #{order.number} at #{Time.current.iso8601}")
+    render partial: "orders/contact", locals: { order:, revealed: true }
+  end
+
   def new
     @slots = open_slots
     @form = default_form

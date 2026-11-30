@@ -19,7 +19,7 @@
   <% if orders.empty? %><div class="empty">No new orders.</div><% else %>
     <table><tbody>
       <% orders.each do |o| %>
-        <tr class="tr"><td class="td"><%= link_to o.number, order_path(o), class: "font-medium hover:text-accent-700" %></td><td class="td"><%= o.customer.name %></td><td class="td"><%= o.delivery_slot.label %></td><td class="td"><%= status_badge o.status %></td><td class="td num"><%= money(o.total_cents) %></td></tr>
+        <tr class="tr"><td class="td"><%= link_to o.number, order_path(o), class: "font-medium hover:text-accent-700" %></td><td class="td"><%= o.customer.display_name %></td><td class="td"><%= o.delivery_slot.label %></td><td class="td"><%= status_badge o.status %></td><td class="td num"><%= money(o.total_cents) %></td></tr>
       <% end %>
     </tbody></table>
   <% end %>

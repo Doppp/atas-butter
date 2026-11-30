@@ -38,8 +38,7 @@
   <div class="space-y-6">
     <section class="card card-body space-y-3 text-sm">
       <h2>Customer</h2>
-      <p><%= o.customer.name %><br><span class="text-muted"><%= o.customer.email %></span></p>
-      <p class="text-muted">Postcode <%= o.postcode.presence || "–" %></p>
+      <%= render "orders/contact", order: o, revealed: false %>
     </section>
     <section class="card card-body space-y-2 text-sm">
       <h2>Fulfilment</h2>

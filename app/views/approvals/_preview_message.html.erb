@@ -2,6 +2,6 @@
 <% if m.in_reply_to %>
   <blockquote class="mb-3 border-l-2 border-line pl-3 text-xs text-muted">“<%= m.in_reply_to.body %>”</blockquote>
 <% end %>
-<p class="text-xs text-muted">To <%= m.order.customer.name %> &lt;<%= m.order.customer.email %>&gt; · <%= link_to m.order.number, order_path(m.order), class: "hover:underline" %></p>
+<p class="text-xs text-muted">To <%= m.order.customer.display_name %> &lt;<%= m.order.customer.masked_email %>&gt; · <%= link_to m.order.number, order_path(m.order), class: "hover:underline" %></p>
 <p class="mt-2 font-medium"><%= m.subject %></p>
 <div class="mt-1 whitespace-pre-line rounded-lg bg-stone-50 p-3 text-[13px] leading-relaxed"><%= m.body %></div>

@@ -200,6 +200,7 @@ flowchart LR
 | Anomaly claims verified by detectors; misses added by rules | Hallucinated or missed problems | New (agent) |
 | Retries with error feedback, backoff on provider errors and timeouts, rules-only fallback flagged for a person | A flaky model blocking operations | New (agent) |
 | Human approval for anything customer-facing or production-changing; rejection needs a reason | Unreviewed changes; no audit trail | New (agent) |
+| Customer details masked by default, revealed per order on request (logged), filtered from logs; the agent sees first names and opaque IDs only | Contact details spreading across screens, logs and model prompts | **2023.** Customer data was copied into 10+ tabs, WhatsApp links and HTML emails |
 | Approvals applied in a transaction; a new plan proposal supersedes older pending ones | Half-applied or stale decisions | New (agent) |
 | Turbo broadcasts render in background jobs | A view error failing an agent run | New (found while building) |
 
@@ -347,3 +348,14 @@ stage spreadsheets, keys, `.env` files or databases.
 
 Everything in this repo (seeds, fixtures, sample files, screenshots) is synthetic:
 `example.com` emails, `+65 0000` numbers and fictional business details.
+
+The app treats customer details as sensitive anyway:
+
+- **Masked by default.** Lists, approval previews, messages and agent proposal
+  summaries show `Tanya S.` and `ta•••@example.com`.
+- **Revealed on request.** Full contact details appear only on an order page, after
+  *Show contact details*, and each reveal is logged.
+- **Kept out of logs.** Names, emails, phones, postcodes and search terms are filtered
+  from request logs.
+- **Minimised for the agent.** It gets only what a task needs: a first name for
+  messages, and opaque customer IDs for anomaly scans.

@@ -45,4 +45,20 @@ class OrdersControllerTest < ActionDispatch::IntegrationTest
     post cancel_order_path(o)
     assert o.reload.cancelled?
   end
+
+  test "customer details are masked; full details only on request, and logged" do
+    o = create_order(items: { "KB-50" => 1 })
+    o.customer.update!(name: "Tanya Sim", email: "tanya.sim@example.com", phone: "+65 0000 1234")
+    get orders_path
+    assert_no_match(/tanya\.sim@example\.com|Tanya Sim/, response.body)
+    assert_match(/Tanya S\./, response.body)
+
+    get order_path(o)
+    assert_no_match(/tanya\.sim@example\.com/, response.body)
+    assert_select "button", "Show contact details"
+
+    get contact_order_path(o)
+    assert_match(/tanya\.sim@example\.com/, response.body)
+    assert_match(/views are logged/, response.body)
+  end
 end

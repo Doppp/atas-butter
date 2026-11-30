@@ -30,12 +30,10 @@
     <% end %>
   </nav>
 
+  <% toggle_label = collapsed ? "Expand sidebar" : "Collapse sidebar" %>
   <button type="button" data-action="sidebar#toggle" data-sidebar-target="toggle" data-shortcut="\"
-          class="nav-link mt-3 w-full group-data-[collapsed=true]/sidebar:justify-center group-data-[collapsed=true]/sidebar:px-0"
-          aria-controls="sidebar" aria-expanded="<%= !collapsed %>"
-          title="<%= collapsed ? 'Expand sidebar' : 'Collapse sidebar' %> (\)">
-    <%= icon :sidebar, class: "size-4 shrink-0" %>
-    <span class="flex-1 text-left group-data-[collapsed=true]/sidebar:sr-only" data-sidebar-target="label"><%= collapsed ? "Expand" : "Collapse" %></span>
-    <span class="kbd group-data-[collapsed=true]/sidebar:hidden" aria-hidden="true">\</span>
+          class="btn-ghost mt-3 size-9 self-start p-0 group-data-[collapsed=true]/sidebar:self-center"
+          aria-controls="sidebar" aria-expanded="<%= !collapsed %>" aria-label="<%= toggle_label %>" title="<%= toggle_label %> (\)">
+    <%= icon :sidebar, class: "size-4" %>
   </button>
 </aside>

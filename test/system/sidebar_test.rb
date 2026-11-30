@@ -8,7 +8,8 @@ class SidebarTest < ApplicationSystemTestCase
     width = -> { page.evaluate_script("document.getElementById('sidebar').getBoundingClientRect().width").round }
     assert_operator width.call, :>, 200
 
-    click_button "Collapse"
+    assert_no_selector "#sidebar button", text: /Collapse/  # icon only, no visible word
+    click_button "Collapse sidebar"                          # matched by its accessible name
     assert_equal "true", find("#sidebar")["data-collapsed"]
     sleep 0.3 # width transition
     assert_operator width.call, :<, 80
@@ -19,6 +20,7 @@ class SidebarTest < ApplicationSystemTestCase
     assert_equal "true", find("#sidebar")["data-collapsed"]
     assert_equal "false", find("#sidebar button[aria-controls=sidebar]")["aria-expanded"]
 
+    assert_selector "#sidebar button[aria-label='Expand sidebar']"
     page.send_keys("\\")                                   # keyboard shortcut toggles it back
     assert_equal "false", find("#sidebar")["data-collapsed"]
     visit root_path

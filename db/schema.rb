@@ -10,7 +10,29 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_30_000003) do
+ActiveRecord::Schema[8.1].define(version: 2026_11_30_000004) do
+  create_table "butter_allocations", force: :cascade do |t|
+    t.integer "butter_lot_id", null: false
+    t.integer "production_week_id", null: false
+    t.decimal "grams", precision: 12, scale: 3, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["butter_lot_id", "production_week_id"], name: "idx_on_butter_lot_id_production_week_id_fc938e3c91", unique: true
+    t.index ["butter_lot_id"], name: "index_butter_allocations_on_butter_lot_id"
+    t.index ["production_week_id"], name: "index_butter_allocations_on_production_week_id"
+  end
+
+  create_table "butter_lots", force: :cascade do |t|
+    t.integer "production_week_id"
+    t.date "churned_on", null: false
+    t.date "usable_until", null: false
+    t.decimal "initial_g", precision: 12, scale: 3, null: false
+    t.string "note"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["production_week_id"], name: "index_butter_lots_on_production_week_id"
+  end
+
   create_table "customers", force: :cascade do |t|
     t.string "name", null: false
     t.string "email", null: false
@@ -179,6 +201,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_30_000003) do
     t.index ["key"], name: "index_suppliers_on_key", unique: true
   end
 
+  add_foreign_key "butter_allocations", "butter_lots"
+  add_foreign_key "butter_allocations", "production_weeks"
+  add_foreign_key "butter_lots", "production_weeks"
   add_foreign_key "ingredients", "suppliers"
   add_foreign_key "line_item_components", "line_items"
   add_foreign_key "line_item_components", "skus"

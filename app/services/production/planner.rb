@@ -2,7 +2,7 @@ module Production
   # Builds the weekly production plan for one delivery Friday:
   #
   #   orders → slabs per SKU → butter + ingredients (BillOfMaterials)
-  #          → churn batches per base (salted / unsalted)
+  #          → carried-over butter first (oldest lot first), then churn batches per base
   #          → cream, culture and buttermilk yield
   #          → schedule (cut-off, ferment, churn, flavour, deliver)
   #          → purchase list with order-by dates
@@ -13,11 +13,14 @@ module Production
   class Planner
     Warning = Data.define(:code, :severity, :message)
 
-    attr_reader :delivery_date, :now, :settings, :calendar, :demand
+    attr_reader :delivery_date, :now, :settings, :calendar, :demand, :week
 
-    def initialize(delivery_date, now: Time.current, demand: nil)
+    # week: the ProductionWeek being planned, so its own stock allocations are not
+    # counted against it when it is re-planned.
+    def initialize(delivery_date, now: Time.current, demand: nil, week: nil)
       @delivery_date = delivery_date.to_date
       @now = now
+      @week = week
       @settings = Settings.current
       @calendar = Calendar.new(@delivery_date)
       @demand = demand || Demand.new(@delivery_date, now:)
@@ -27,7 +30,7 @@ module Production
     def call
       lines = demand.slabs.sort_by { |sku, _| [ sku.flavour.position, -sku.size_g ] }
                     .map { |sku, qty| BillOfMaterials.for(sku, qty) }
-      batches = build_batches(lines)
+      batches, stock = build_batches(lines)
       ingredients = build_ingredients(lines, batches)
       check_capacity(batches)
       check_slots
@@ -36,7 +39,8 @@ module Production
 
       Plan.new(
         delivery_date:, generated_at: now, schedule: calendar.schedule,
-        order_cutoff_at: calendar.order_cutoff_at, best_before: calendar.best_before,
+        order_cutoff_at: calendar.order_cutoff_at, best_before: best_before(batches), stock:,
+        carry_forward: carry_forward(batches),
         order_stats: { count: demand.orders.size, by_status: demand.status_counts },
         slots: demand.slot_loads.map { |l| slot_json(l) },
         lines:, batches:, ingredients:, warnings: @warnings,
@@ -47,19 +51,55 @@ module Production
     private
 
     def build_batches(lines)
-      Flavour::BASES.map do |base|
-        base_lines = lines.select { |l| l.sku.flavour.base == base }
-        needed = base_lines.sum(BigDecimal(0), &:butter_g)
-        churns = needed.zero? ? 0 : (needed / settings.raw_butter_per_churn_g).ceil
-        raw = settings.raw_butter_per_churn_g * churns
+      per_churn = settings.raw_butter_per_churn_g
+      needs = Flavour::BASES.to_h { |base| [ base, lines.select { |l| l.sku.flavour.base == base }.sum(BigDecimal(0), &:butter_g) ] }
+      available = ButterStock.available_for(delivery_date, flavour_on: calendar.date_for(:flavour), except_week: week)
+      allocation = ButterStock.allocate(needs, available, per_churn:)
+
+      batches = Flavour::BASES.map do |base|
+        uses = allocation[:uses][base]
+        from_stock = uses.sum(BigDecimal(0), &:grams)
+        to_churn = needs[base] - from_stock
+        churns = to_churn.positive? ? (to_churn / per_churn).ceil : 0
+        raw = per_churn * churns
         {
-          base:, flavours: base_lines.map { |l| l.sku.flavour.code }.uniq,
-          butter_needed_g: needed, churns:, raw_butter_g: raw, leftover_g: raw - needed,
+          base:, flavours: lines.select { |l| l.sku.flavour.base == base }.map { |l| l.sku.flavour.code }.uniq,
+          butter_needed_g: needs[base], stock_used_g: from_stock, stock_uses: uses,
+          churns:, raw_butter_g: raw, leftover_g: raw - to_churn,
           cream_g: settings.cream_per_churn_g * churns,
           culture_g: settings.culture_per_churn_g * churns,
           buttermilk_ml: settings.buttermilk_per_churn_ml * churns
         }
       end
+      [ batches, stock_rows(available, batches) ]
+    end
+
+    def stock_rows(available, batches)
+      used = Hash.new(BigDecimal(0))
+      batches.flat_map { |b| b[:stock_uses] }.each { |u| used[u.lot] += u.grams }
+      next_flavour_day = calendar.date_for(:flavour) + 7
+      available.map do |a|
+        left = a.available_g - used[a.lot]
+        if left.positive? && a.lot.usable_until < next_flavour_day
+          @warnings << Warning.new(code: "butter_expiring", severity: "medium",
+            message: "#{a.lot.source_label}: #{left.to_f.round} g of raw butter is usable until " \
+                     "#{a.lot.usable_until.strftime('%a %-d %b')} and is not needed this week. Use it or it will be wasted.")
+        end
+        { lot_id: a.lot.id, source: a.lot.source_label, churned_on: a.lot.churned_on, usable_until: a.lot.usable_until,
+          available_g: a.available_g, used_g: used[a.lot], remaining_g: left }
+      end
+    end
+
+    # Slabs made from carried-over butter keep that butter's churn date for shelf life.
+    def best_before(batches)
+      dates = batches.flat_map { |b| b[:stock_uses].map { |u| u.lot.churned_on } }
+      dates << calendar.date_for(:churn) if batches.any? { |b| b[:churns].positive? }
+      dates.empty? ? calendar.best_before : dates.min + settings.shelf_life_days
+    end
+
+    def carry_forward(batches)
+      grams = batches.sum(BigDecimal(0)) { |b| b[:leftover_g] }
+      { grams:, churned_on: calendar.date_for(:churn), usable_until: calendar.date_for(:churn) + settings.leftover_usable_days }
     end
 
     def build_ingredients(lines, batches)
@@ -145,6 +185,8 @@ module Production
       {
         slabs: lines.sum(&:quantity),
         butter_g: lines.sum(BigDecimal(0), &:butter_g),
+        stock_used_g: batches.sum(BigDecimal(0)) { |b| b[:stock_used_g] },
+        leftover_g: batches.sum(BigDecimal(0)) { |b| b[:leftover_g] },
         churns: batches.sum { |b| b[:churns] },
         cream_g: batches.sum(BigDecimal(0)) { |b| b[:cream_g] },
         buttermilk_yield_ml: batches.sum(BigDecimal(0)) { |b| b[:buttermilk_ml] },

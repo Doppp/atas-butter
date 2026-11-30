@@ -5,7 +5,7 @@ module Production
 
     attr_reader :delivery_weekday, :stages, :raw_butter_per_churn_g, :max_churns_per_week,
                 :cream_to_butter_yield, :culture_per_churn_g, :buttermilk_per_churn_ml,
-                :shelf_life_days, :count_pending_orders
+                :shelf_life_days, :leftover_usable_days, :count_pending_orders
 
     def self.current = @current ||= new(Rails.application.config_for(:production))
     def self.reset! = @current = nil
@@ -33,6 +33,7 @@ module Production
       @culture_per_churn_g = BigDecimal(c.fetch(:culture_per_churn_g).to_s)
       @buttermilk_per_churn_ml = BigDecimal(c.fetch(:buttermilk_per_churn_ml).to_s)
       @shelf_life_days = Integer(c.fetch(:shelf_life_days))
+      @leftover_usable_days = Integer(c.fetch(:leftover_usable_days))
       @count_pending_orders = ActiveModel::Type::Boolean.new.cast(c.fetch(:count_pending_orders))
     end
 

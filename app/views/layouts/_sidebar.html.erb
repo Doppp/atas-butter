@@ -1,0 +1,31 @@
+<aside class="sticky top-0 hidden h-screen w-60 shrink-0 flex-col border-r border-line bg-canvas px-3 py-5 md:flex" aria-label="Main navigation">
+  <%= link_to root_path, class: "mb-6 flex items-center gap-2.5 px-3" do %>
+    <span class="grid size-8 place-items-center rounded-lg bg-accent-600 text-sm font-bold text-white" aria-hidden="true">AB</span>
+    <span class="leading-tight">
+      <span class="block text-sm font-semibold">Atas Butter</span>
+      <span class="block text-xs text-muted">Operations</span>
+    </span>
+  <% end %>
+
+  <nav class="flex flex-1 flex-col gap-0.5">
+    <% nav_sections.each do |section| %>
+      <% if section[:title] %>
+        <p class="mt-5 mb-1 px-3 text-[11px] font-semibold uppercase tracking-wider text-stone-400"><%= section[:title] %></p>
+      <% end %>
+      <% section[:items].each do |item| %>
+        <%= link_to item[:path], class: [ "nav-link", ("nav-link-active" if nav_active?(item)) ], aria: { current: (nav_active?(item) ? "page" : nil) } do %>
+          <%= icon item[:icon], class: "size-4 shrink-0" %>
+          <span class="flex-1"><%= item[:label] %></span>
+          <% if item[:count].to_i.positive? %>
+            <span class="rounded-full bg-accent-100 px-1.5 text-[11px] font-semibold tabular-nums text-accent-800"><%= item[:count] %></span>
+          <% end %>
+        <% end %>
+      <% end %>
+    <% end %>
+  </nav>
+
+  <div class="mt-4 rounded-lg border border-line bg-white px-3 py-2.5 text-xs text-muted">
+    <span class="badge-violet">Simulated agent</span>
+    <p class="mt-1.5 leading-snug">No real AI calls. A deterministic mock proposes; rules validate; you approve.</p>
+  </div>
+</aside>

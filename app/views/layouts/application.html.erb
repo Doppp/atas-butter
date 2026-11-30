@@ -1,31 +1,33 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
   <head>
-    <title><%= content_for(:title) || "Atas Butter" %></title>
+    <title><%= [ content_for(:title), "Atas Butter Ops" ].compact.join(" · ") %></title>
     <meta name="viewport" content="width=device-width,initial-scale=1">
-    <meta name="apple-mobile-web-app-capable" content="yes">
-    <meta name="application-name" content="Atas Butter">
-    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="application-name" content="Atas Butter Ops">
+    <meta name="turbo-refresh-method" content="morph">
+    <meta name="turbo-refresh-scroll" content="preserve">
     <%= csrf_meta_tags %>
     <%= csp_meta_tag %>
-
     <%= yield :head %>
-
-    <%# Enable PWA manifest for installable apps (make sure to enable in config/routes.rb too!) %>
-    <%#= tag.link rel: "manifest", href: pwa_manifest_path(format: :json) %>
-
-    <link rel="icon" href="/icon.png" type="image/png">
     <link rel="icon" href="/icon.svg" type="image/svg+xml">
-    <link rel="apple-touch-icon" href="/icon.png">
-
-    <%# Includes all stylesheet files in app/assets/stylesheets %>
     <%= stylesheet_link_tag :app, "data-turbo-track": "reload" %>
     <%= javascript_importmap_tags %>
   </head>
 
-  <body>
-    <main class="container mx-auto mt-28 px-5 flex">
-      <%= yield %>
-    </main>
+  <body class="min-h-screen" data-controller="shortcuts">
+    <a href="#main" class="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 btn-secondary">Skip to content</a>
+    <div class="flex min-h-screen">
+      <%= render "layouts/sidebar" %>
+      <main id="main" class="min-w-0 flex-1">
+        <div class="mx-auto max-w-6xl px-6 py-8 lg:px-10 lg:py-10">
+          <%= yield %>
+        </div>
+      </main>
+    </div>
+    <div id="toasts" class="pointer-events-none fixed bottom-5 right-5 z-50 flex w-80 flex-col gap-2" aria-live="polite">
+      <% flash.each do |type, message| %>
+        <%= render "shared/toast", type:, message: %>
+      <% end %>
+    </div>
   </body>
 </html>

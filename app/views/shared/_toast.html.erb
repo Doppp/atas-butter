@@ -1,0 +1,7 @@
+<% tone = { "alert" => "border-red-200", "error" => "border-red-200" }.fetch(type.to_s, "border-line") %>
+<div class="pointer-events-auto flex items-start gap-3 rounded-xl border <%= tone %> bg-white px-4 py-3 text-sm shadow-lg"
+     data-controller="toast" role="status">
+  <span class="mt-0.5 size-2 shrink-0 rounded-full <%= %w[alert error].include?(type.to_s) ? 'bg-red-500' : 'bg-emerald-500' %>" aria-hidden="true"></span>
+  <p class="flex-1"><%= message %></p>
+  <button type="button" class="text-muted hover:text-ink" data-action="toast#dismiss" aria-label="Dismiss">&times;</button>
+</div>

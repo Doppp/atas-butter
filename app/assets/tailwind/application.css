@@ -1,1 +1,73 @@
 @import "tailwindcss";
+
+/* One accent colour (deep amber, "butter"), warm neutrals, semantic status colours. */
+@theme {
+  --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-mono: ui-monospace, "SF Mono", Menlo, monospace;
+
+  --color-accent-50: #fdf8ec;
+  --color-accent-100: #f9ecc8;
+  --color-accent-200: #f2d68a;
+  --color-accent-500: #c98a12;
+  --color-accent-600: #a96f0c;   /* white text on this: 4.8:1 */
+  --color-accent-700: #87560c;
+  --color-accent-800: #6b450f;
+
+  --color-ink: #1f1d1a;
+  --color-muted: #6b665e;        /* on white: 5.6:1 */
+  --color-line: #e8e4dc;
+  --color-canvas: #faf8f4;
+}
+
+@layer base {
+  html { @apply bg-canvas text-ink antialiased; font-feature-settings: "cv11", "ss01"; }
+  :focus-visible { @apply outline-2 outline-offset-2 outline-accent-600; }
+  h1 { @apply text-2xl font-semibold tracking-tight; }
+  h2 { @apply text-base font-semibold; }
+  table { @apply w-full text-sm; }
+  [data-turbo-frame-loading] { @apply opacity-60 transition-opacity; }
+  turbo-frame[busy] { @apply opacity-60 transition-opacity duration-150; }
+}
+
+/* Component classes are declared as utilities so they can be composed with @apply (Tailwind v4). */
+@utility card { @apply rounded-xl border border-line bg-white shadow-[0_1px_2px_rgba(31,29,26,0.04)]; }
+@utility card-header { @apply flex items-center justify-between gap-4 border-b border-line px-5 py-3.5; }
+@utility card-body { @apply p-5; }
+
+@utility btn { @apply inline-flex items-center justify-center gap-1.5 rounded-lg px-3.5 py-2 text-sm font-medium transition
+  focus-visible:outline-2 focus-visible:outline-offset-2 disabled:cursor-not-allowed disabled:opacity-50; }
+@utility btn-primary { @apply btn bg-accent-600 text-white hover:bg-accent-700 focus-visible:outline-accent-600; }
+@utility btn-secondary { @apply btn border border-line bg-white text-ink hover:bg-stone-50 focus-visible:outline-accent-600; }
+@utility btn-ghost { @apply btn text-muted hover:bg-stone-100 hover:text-ink; }
+@utility btn-danger { @apply btn border border-red-200 bg-white text-red-700 hover:bg-red-50 focus-visible:outline-red-600; }
+@utility btn-sm { @apply px-2.5 py-1.5 text-xs; }
+
+@utility badge { @apply inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-medium ring-1 ring-inset; }
+@utility badge-neutral { @apply badge bg-stone-50 text-stone-700 ring-stone-200; }
+@utility badge-accent { @apply badge bg-accent-50 text-accent-800 ring-accent-200; }
+@utility badge-green { @apply badge bg-emerald-50 text-emerald-800 ring-emerald-200; }
+@utility badge-red { @apply badge bg-red-50 text-red-800 ring-red-200; }
+@utility badge-blue { @apply badge bg-sky-50 text-sky-800 ring-sky-200; }
+@utility badge-violet { @apply badge bg-violet-50 text-violet-800 ring-violet-200; }
+
+@utility input { @apply block w-full rounded-lg border border-line bg-white px-3 py-2 text-sm placeholder:text-stone-400
+    focus:border-accent-500 focus:outline-none focus:ring-2 focus:ring-accent-200; }
+@utility label { @apply mb-1 block text-xs font-medium text-muted; }
+
+@utility th { @apply px-4 py-2.5 text-left text-xs font-medium uppercase tracking-wide text-muted; }
+@utility td { @apply px-4 py-3 align-middle; }
+@utility tr { @apply border-t border-line; }
+@utility num { @apply text-right tabular-nums; }
+
+@utility stat-label { @apply text-xs font-medium uppercase tracking-wide text-muted; }
+@utility stat-value { @apply mt-1 text-2xl font-semibold tabular-nums tracking-tight; }
+
+@utility nav-link { @apply flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-stone-600 transition
+       hover:bg-stone-100 hover:text-ink; }
+@utility nav-link-active { @apply bg-white text-ink shadow-[0_1px_2px_rgba(31,29,26,0.06)] ring-1 ring-line; }
+
+@utility meter { @apply h-2 w-full overflow-hidden rounded-full bg-stone-100; }
+@utility meter-bar { @apply h-full rounded-full bg-accent-500 transition-[width] duration-500; }
+
+@utility empty { @apply flex flex-col items-center justify-center gap-2 px-6 py-14 text-center text-sm text-muted; }
+@utility kbd { @apply rounded border border-line bg-stone-50 px-1.5 py-0.5 font-mono text-[11px] text-muted; }

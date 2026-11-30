@@ -10,7 +10,46 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_30_000006) do
+ActiveRecord::Schema[8.1].define(version: 2026_11_30_000007) do
+  create_table "agent_runs", force: :cascade do |t|
+    t.string "task", null: false
+    t.string "provider", null: false
+    t.string "purpose", default: "live", null: false
+    t.string "status", default: "queued", null: false
+    t.string "subject_type"
+    t.integer "subject_id"
+    t.json "input", default: {}, null: false
+    t.text "prompt"
+    t.json "output"
+    t.json "attempts", default: [], null: false
+    t.json "notes", default: [], null: false
+    t.integer "latency_ms"
+    t.text "error"
+    t.datetime "started_at"
+    t.datetime "finished_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["subject_type", "subject_id"], name: "index_agent_runs_on_subject"
+    t.index ["task", "status"], name: "index_agent_runs_on_task_and_status"
+  end
+
+  create_table "anomalies", force: :cascade do |t|
+    t.string "kind", null: false
+    t.string "severity", default: "medium", null: false
+    t.string "fingerprint", null: false
+    t.string "subject_type", null: false
+    t.integer "subject_id", null: false
+    t.date "delivery_date", null: false
+    t.string "summary", null: false
+    t.json "details", default: {}, null: false
+    t.string "status", default: "open", null: false
+    t.string "detected_by", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["fingerprint"], name: "index_anomalies_on_fingerprint", unique: true
+    t.index ["subject_type", "subject_id"], name: "index_anomalies_on_subject"
+  end
+
   create_table "butter_allocations", force: :cascade do |t|
     t.integer "butter_lot_id", null: false
     t.integer "production_week_id", null: false
@@ -120,6 +159,23 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_30_000006) do
     t.index ["sku_id"], name: "index_line_items_on_sku_id"
   end
 
+  create_table "messages", force: :cascade do |t|
+    t.integer "order_id", null: false
+    t.string "direction", default: "outbound", null: false
+    t.string "kind", null: false
+    t.string "channel", default: "email", null: false
+    t.string "subject"
+    t.text "body", null: false
+    t.string "status", default: "draft", null: false
+    t.integer "in_reply_to_id"
+    t.datetime "sent_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["in_reply_to_id"], name: "index_messages_on_in_reply_to_id"
+    t.index ["kind", "status"], name: "index_messages_on_kind_and_status"
+    t.index ["order_id"], name: "index_messages_on_order_id"
+  end
+
   create_table "orders", force: :cascade do |t|
     t.string "number", null: false
     t.string "channel", default: "shopify", null: false
@@ -160,6 +216,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_30_000006) do
     t.string "approved_by"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.json "buffer", default: {}, null: false
     t.index ["delivery_date"], name: "index_production_weeks_on_delivery_date", unique: true
   end
 
@@ -186,6 +243,25 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_30_000006) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.index ["code"], name: "index_promos_on_code", unique: true
+  end
+
+  create_table "proposals", force: :cascade do |t|
+    t.integer "agent_run_id", null: false
+    t.string "kind", null: false
+    t.string "subject_type", null: false
+    t.integer "subject_id", null: false
+    t.string "summary", null: false
+    t.json "payload", default: {}, null: false
+    t.string "status", default: "pending", null: false
+    t.boolean "from_fallback", default: false, null: false
+    t.string "decided_by"
+    t.datetime "decided_at"
+    t.text "rejection_reason"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["agent_run_id"], name: "index_proposals_on_agent_run_id"
+    t.index ["status"], name: "index_proposals_on_status"
+    t.index ["subject_type", "subject_id"], name: "index_proposals_on_subject"
   end
 
   create_table "recipe_ingredients", force: :cascade do |t|
@@ -248,11 +324,14 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_30_000006) do
   add_foreign_key "line_item_components", "skus"
   add_foreign_key "line_items", "orders"
   add_foreign_key "line_items", "skus"
+  add_foreign_key "messages", "messages", column: "in_reply_to_id"
+  add_foreign_key "messages", "orders"
   add_foreign_key "orders", "customers"
   add_foreign_key "orders", "delivery_slots"
   add_foreign_key "orders", "import_batches"
   add_foreign_key "orders", "promos"
   add_foreign_key "promo_eligibilities", "promos"
+  add_foreign_key "proposals", "agent_runs"
   add_foreign_key "recipe_ingredients", "flavours"
   add_foreign_key "recipe_ingredients", "ingredients"
   add_foreign_key "sku_components", "skus"

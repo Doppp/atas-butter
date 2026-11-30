@@ -1,0 +1,17 @@
+# Simulated AI ops agent. No real model is called anywhere in this app.
+shared: &shared
+  provider: mock
+  fault_rate: 0.3          # share of first attempts where the mock deliberately returns a bad proposal
+  max_attempts: 3          # retries for malformed output, rule violations, provider errors/timeouts
+  timeout_ms: 2500         # a mock "response" slower than this counts as a timeout
+  latency_ms: [ 350, 1800 ]
+  simulate_latency: true   # actually wait, so background runs and Turbo Stream updates are visible
+  seed: 2023
+
+development:
+  <<: *shared
+test:
+  <<: *shared
+  simulate_latency: false
+production:
+  <<: *shared

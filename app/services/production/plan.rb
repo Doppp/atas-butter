@@ -2,7 +2,7 @@ module Production
   # Result of Planner#call. Keeps BigDecimal precision in memory;
   # #as_json rounds for storage and display (grams/ml to 2 dp).
   Plan = Data.define(:delivery_date, :generated_at, :schedule, :order_cutoff_at, :best_before, :stock, :carry_forward,
-                     :order_stats, :slots, :lines, :batches, :ingredients, :warnings, :totals) do
+                     :order_stats, :slots, :lines, :batches, :ingredients, :warnings, :totals, :buffer) do
     # { ButterLot => grams } taken from carried-over stock.
     def stock_uses
       batches.flat_map { |b| b[:stock_uses] }.each_with_object(Hash.new(BigDecimal(0))) { |u, h| h[u.lot] += u.grams }
@@ -57,7 +57,8 @@ module Production
           i.transform_keys(&:to_s).transform_values(&r).merge("needed_on" => i[:needed_on].iso8601, "order_by" => i[:order_by].iso8601)
         end,
         "warnings" => warnings.map { |w| w.to_h.transform_keys(&:to_s) },
-        "totals" => totals.transform_keys(&:to_s).transform_values(&r)
+        "totals" => totals.transform_keys(&:to_s).transform_values(&r),
+        "buffer" => buffer
       }
     end
   end

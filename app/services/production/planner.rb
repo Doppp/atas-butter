@@ -17,10 +17,12 @@ module Production
 
     # week: the ProductionWeek being planned, so its own stock allocations are not
     # counted against it when it is re-planned.
-    def initialize(delivery_date, now: Time.current, demand: nil, week: nil)
+    # buffer: extra slabs on top of orders, { "KB-50" => 3 } (proposed by the agent, approved by a human).
+    def initialize(delivery_date, now: Time.current, demand: nil, week: nil, buffer: {})
       @delivery_date = delivery_date.to_date
       @now = now
       @week = week
+      @buffer = buffer.to_h.transform_keys(&:to_s).select { |_, q| q.to_i.positive? }
       @settings = Settings.current
       @calendar = Calendar.new(@delivery_date)
       @demand = demand || Demand.new(@delivery_date, now:)
@@ -28,8 +30,8 @@ module Production
     end
 
     def call
-      lines = demand.slabs.sort_by { |sku, _| [ sku.flavour.position, -sku.size_g ] }
-                    .map { |sku, qty| BillOfMaterials.for(sku, qty) }
+      lines = slabs_to_make.sort_by { |sku, _| [ sku.flavour.position, -sku.size_g ] }
+                           .map { |sku, qty| BillOfMaterials.for(sku, qty) }
       batches, stock = build_batches(lines)
       ingredients = build_ingredients(lines, batches)
       check_capacity(batches)
@@ -43,12 +45,21 @@ module Production
         carry_forward: carry_forward(batches),
         order_stats: { count: demand.orders.size, by_status: demand.status_counts },
         slots: demand.slot_loads.map { |l| slot_json(l) },
-        lines:, batches:, ingredients:, warnings: @warnings,
+        lines:, batches:, ingredients:, warnings: @warnings, buffer: @buffer,
         totals: totals(lines, batches)
       )
     end
 
     private
+
+    def slabs_to_make
+      return demand.slabs if @buffer.empty?
+      skus = Sku.slabs.where(code: @buffer.keys).index_by(&:code)
+      @buffer.each_with_object(demand.slabs.dup) do |(code, qty), acc|
+        sku = skus[code] or raise ArgumentError, "buffer SKU #{code} is not a slab"
+        acc[sku] += qty.to_i
+      end
+    end
 
     def build_batches(lines)
       per_churn = settings.raw_butter_per_churn_g

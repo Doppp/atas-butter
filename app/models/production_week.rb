@@ -23,10 +23,12 @@ class ProductionWeek < ApplicationRecord
   # Freeze the plan and move butter stock: take the carried-over butter it uses,
   # and record its leftover as a new lot for later weeks. The plan is recomputed
   # inside the transaction, so stock taken by another week in the meantime is respected.
-  def approve!(by:, now: Time.current)
+  # buffer: extra slabs on top of orders (from an approved agent proposal).
+  def approve!(by:, now: Time.current, buffer: {})
     raise ArgumentError, "plan is already #{status}" unless draft?
     transaction do
-      save! if new_record?
+      self.buffer = buffer.to_h
+      save!
       result = planner(now).call
       result.stock_uses.each { |lot, grams| butter_allocations.create!(butter_lot: lot, grams:) }
       cf = result.carry_forward
@@ -44,13 +46,13 @@ class ProductionWeek < ApplicationRecord
       end
       butter_lots.destroy_all
       butter_allocations.destroy_all
-      update!(status: "draft", approved_at: nil, approved_by: nil)
+      update!(status: "draft", approved_at: nil, approved_by: nil, buffer: {})
     end
   end
 
   private
 
-  def planner(now) = Production::Planner.new(delivery_date, now:, week: (self if persisted?))
+  def planner(now) = Production::Planner.new(delivery_date, now:, week: (self if persisted?), buffer: buffer || {})
 
   def delivery_date_is_delivery_weekday
     return if delivery_date.blank? || delivery_date == Production::Calendar.delivery_friday_for(delivery_date)

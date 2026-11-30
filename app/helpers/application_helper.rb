@@ -29,6 +29,9 @@ module ApplicationHelper
 
   def nav_active?(item) = item[:match].include?(controller_name)
 
+  # Collapsed sidebar is a per-viewer preference kept in a cookie (set by sidebar_controller.js).
+  def sidebar_collapsed? = cookies[:sidebar] == "collapsed"
+
   ICONS = {
     home: "M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1v-9.5Z",
     receipt: "M6 3h12v18l-3-2-3 2-3-2-3 2V3Zm3 5h6M9 12h6M9 16h4",
@@ -44,7 +47,8 @@ module ApplicationHelper
     arrow_right: "M9 6l6 6-6 6",
     alert: "M12 4 2.5 20h19L12 4Zm0 6v4m0 3v.5",
     box: "M3 7.5 12 3l9 4.5v9L12 21l-9-4.5v-9Zm0 0L12 12m0 0 9-4.5M12 12v9",
-    sparkles: "M12 3v4m0 10v4M3 12h4m10 0h4M6 6l2.5 2.5M15.5 15.5 18 18M18 6l-2.5 2.5M8.5 15.5 6 18"
+    sparkles: "M12 3v4m0 10v4M3 12h4m10 0h4M6 6l2.5 2.5M15.5 15.5 18 18M18 6l-2.5 2.5M8.5 15.5 6 18",
+    sidebar: "M4 5h16v14H4V5Zm5 0v14"
   }.freeze
 
   def icon(name, **opts)

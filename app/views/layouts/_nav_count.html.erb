@@ -1,1 +1,5 @@
-<span id="nav_count_approvals" class="<%= count.to_i.positive? ? "" : "hidden" %> rounded-full bg-accent-100 px-1.5 text-[11px] font-semibold tabular-nums text-accent-800"><%= count %></span>
+<span id="nav_count_approvals"
+      class="<%= count.to_i.positive? ? "" : "hidden" %> rounded-full bg-accent-100 px-1.5 text-[11px] font-semibold tabular-nums text-accent-800
+             group-data-[collapsed=true]/sidebar:absolute group-data-[collapsed=true]/sidebar:right-1 group-data-[collapsed=true]/sidebar:top-0.5
+             group-data-[collapsed=true]/sidebar:px-1 group-data-[collapsed=true]/sidebar:text-[10px] group-data-[collapsed=true]/sidebar:leading-4"
+      aria-label="<%= pluralize(count.to_i, 'pending approval') %>"><%= count %></span>

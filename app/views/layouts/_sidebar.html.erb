@@ -1,21 +1,27 @@
-<aside class="sticky top-0 hidden h-screen w-60 shrink-0 flex-col border-r border-line bg-canvas px-3 py-5 md:flex" aria-label="Main navigation">
-  <%= link_to root_path, class: "mb-6 flex items-center gap-2.5 px-3" do %>
-    <span class="grid size-8 place-items-center rounded-lg bg-accent-600 text-sm font-bold text-white" aria-hidden="true">AB</span>
-    <span class="leading-tight">
+<% collapsed = sidebar_collapsed? %>
+<aside id="sidebar" data-controller="sidebar" data-collapsed="<%= collapsed %>"
+       class="group/sidebar sticky top-0 hidden h-screen w-60 shrink-0 flex-col border-r border-line bg-canvas px-3 py-5 transition-[width] duration-200 data-[collapsed=true]:w-16 data-[collapsed=true]:px-2 md:flex"
+       aria-label="Main navigation">
+  <%= link_to root_path, class: "mb-6 flex items-center gap-2.5 px-3 group-data-[collapsed=true]/sidebar:justify-center group-data-[collapsed=true]/sidebar:px-0", title: "Atas Butter Operations" do %>
+    <span class="grid size-8 shrink-0 place-items-center rounded-lg bg-accent-600 text-sm font-bold text-white" aria-hidden="true">AB</span>
+    <span class="leading-tight group-data-[collapsed=true]/sidebar:sr-only">
       <span class="block text-sm font-semibold">Atas Butter</span>
       <span class="block text-xs text-muted">Operations</span>
     </span>
   <% end %>
 
-  <nav class="flex flex-1 flex-col gap-0.5">
+  <nav class="flex flex-1 flex-col gap-0.5 overflow-y-auto">
     <% nav_sections.each do |section| %>
       <% if section[:title] %>
-        <p class="mt-5 mb-1 px-3 text-[11px] font-semibold uppercase tracking-wider text-stone-400"><%= section[:title] %></p>
+        <p class="mt-5 mb-1 px-3 text-[11px] font-semibold uppercase tracking-wider text-stone-400 group-data-[collapsed=true]/sidebar:sr-only"><%= section[:title] %></p>
+        <hr class="mx-2 my-3 hidden border-line group-data-[collapsed=true]/sidebar:block" aria-hidden="true">
       <% end %>
       <% section[:items].each do |item| %>
-        <%= link_to item[:path], class: [ "nav-link", ("nav-link-active" if nav_active?(item)) ], aria: { current: (nav_active?(item) ? "page" : nil) } do %>
+        <%= link_to item[:path], title: item[:label],
+              class: [ "nav-link relative group-data-[collapsed=true]/sidebar:justify-center group-data-[collapsed=true]/sidebar:px-0", ("nav-link-active" if nav_active?(item)) ],
+              aria: { current: (nav_active?(item) ? "page" : nil) } do %>
           <%= icon item[:icon], class: "size-4 shrink-0" %>
-          <span class="flex-1"><%= item[:label] %></span>
+          <span class="flex-1 group-data-[collapsed=true]/sidebar:sr-only"><%= item[:label] %></span>
           <% if item.key?(:count) && item[:route] == :approvals %>
             <%= render "layouts/nav_count", count: item[:count] %>
           <% end %>
@@ -24,4 +30,12 @@
     <% end %>
   </nav>
 
+  <button type="button" data-action="sidebar#toggle" data-sidebar-target="toggle" data-shortcut="\"
+          class="nav-link mt-3 w-full group-data-[collapsed=true]/sidebar:justify-center group-data-[collapsed=true]/sidebar:px-0"
+          aria-controls="sidebar" aria-expanded="<%= !collapsed %>"
+          title="<%= collapsed ? 'Expand sidebar' : 'Collapse sidebar' %> (\)">
+    <%= icon :sidebar, class: "size-4 shrink-0" %>
+    <span class="flex-1 text-left group-data-[collapsed=true]/sidebar:sr-only" data-sidebar-target="label"><%= collapsed ? "Expand" : "Collapse" %></span>
+    <span class="kbd group-data-[collapsed=true]/sidebar:hidden" aria-hidden="true">\</span>
+  </button>
 </aside>

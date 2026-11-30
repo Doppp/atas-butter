@@ -7,4 +7,17 @@ class DashboardControllerTest < ActionDispatch::IntegrationTest
     assert_select "nav a[aria-current=page]", text: /Dashboard/
     assert_select "#toasts"
   end
+
+  test "shows this week's numbers, charts with table views, and what needs attention" do
+    travel_to Time.zone.parse("2026-12-07 09:00") # Monday of the 11 Dec run
+    create_order(items: { "KB-50" => 4, "SM-50" => 2 })
+    create_order(items: { "KB-50" => 300 }, slot: slot(kind: "pickup", window: "13:00-18:00", capacity: 120))
+    get root_path
+    assert_select ".stat-value", "2"
+    assert_select "#revenue-title"
+    assert_select "details summary", "Table view"
+    assert_select "li[aria-label^='Kombu: 304']"
+    assert_select "#attention-title"
+    assert_match(/booked against a capacity of 120/, response.body)
+  end
 end

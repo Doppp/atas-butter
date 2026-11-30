@@ -1,0 +1,40 @@
+<%# Single series (paid revenue per production week): one hue, no legend, title names it.
+    Columns ≤24px, 4px rounded tops on a hairline baseline; value label on the current week only;
+    every column has a hover/focus tooltip; the table view carries all values. %>
+<% max = [ weeks.map(&:last).max.to_i, 1 ].max %>
+<% step = [ 50_000, 100_000, 200_000, 250_000, 500_000 ].find { |s| max / s <= 4 } || 1_000_000 %>
+<% top = ((max.to_f / step).ceil * step) %>
+<% ticks = (0..(top / step)).map { |i| i * step } %>
+<section class="card lg:col-span-2" aria-labelledby="revenue-title">
+  <div class="card-header"><h2 id="revenue-title">Paid revenue per production week</h2><span class="text-xs text-muted">Last 9 runs</span></div>
+  <div class="px-5 pb-3 pt-5">
+    <div class="relative h-48 pl-12">
+      <% ticks.each do |t| %>
+        <div class="absolute left-12 right-0 border-t border-stone-100" style="bottom: <%= (100.0 * t / top).round(2) %>%" aria-hidden="true"></div>
+        <span class="absolute left-0 w-10 -translate-y-1/2 text-right text-[11px] tabular-nums text-muted" style="top: <%= (100 - 100.0 * t / top).round(2) %>%"><%= number_to_currency(t / 100, unit: "$", precision: 0) %></span>
+      <% end %>
+      <div class="absolute inset-y-0 left-12 right-0 flex items-end border-b border-stone-300" role="img" aria-label="Paid revenue per week, column chart. Table view below.">
+        <% weeks.each do |friday, cents| %>
+          <% h = (100.0 * cents / top).round(2) %>
+          <div class="group relative flex h-full flex-1 items-end justify-center outline-none" tabindex="0" aria-label="<%= day(friday, '%-d %b') %>: <%= money(cents) %>">
+            <div class="w-full max-w-6 rounded-t-[4px] <%= friday == current ? 'bg-accent-600' : 'bg-accent-600/55' %> transition group-hover:bg-accent-700 group-focus:bg-accent-700" style="height: <%= h %>%"></div>
+            <% if friday == current && cents.positive? %>
+              <span class="pointer-events-none absolute -translate-y-1.5 text-[11px] font-medium tabular-nums text-ink" style="bottom: <%= h %>%"><%= number_to_currency(cents / 100.0, unit: "$", precision: 0) %></span>
+            <% end %>
+            <div class="pointer-events-none absolute bottom-full z-10 mb-1 hidden whitespace-nowrap rounded-lg bg-ink px-2.5 py-1.5 text-xs text-white shadow-lg group-hover:block group-focus:block">
+              Fri <%= day(friday, "%-d %b") %><br><span class="font-semibold tabular-nums"><%= money(cents) %></span>
+            </div>
+          </div>
+        <% end %>
+      </div>
+    </div>
+    <div class="mt-1.5 flex pl-12">
+      <% weeks.each do |friday, _| %><span class="flex-1 text-center text-[11px] text-muted"><%= day(friday, "%-d %b") %></span><% end %>
+    </div>
+    <details class="mt-3 text-xs">
+      <summary class="cursor-pointer text-muted hover:text-ink">Table view</summary>
+      <table class="mt-2 text-xs"><thead><tr><th class="th pl-0">Delivery Friday</th><th class="th num">Paid revenue</th></tr></thead>
+        <tbody><% weeks.each do |f, c| %><tr class="tr"><td class="td pl-0"><%= day(f, "%a %-d %b %Y") %></td><td class="td num"><%= money(c) %></td></tr><% end %></tbody></table>
+    </details>
+  </div>
+</section>

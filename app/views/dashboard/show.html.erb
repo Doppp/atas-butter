@@ -1,2 +1,67 @@
-<%= page_header "Dashboard", "Next production run: delivery #{day(@friday, '%A %-d %B')}" %>
-<div class="card empty">Data arrives in the next steps.</div>
+<%= page_header "Dashboard", "This week's run delivers #{day(@friday, '%A %-d %B')}#{" · taking orders for #{day(@next_open, '%a %-d %b')} (#{pluralize(@next_orders, 'order')} so far)" if @next_orders}." do %>
+  <%= link_to "Production plan", production_week_path(@friday.iso8601), class: "btn-secondary" %>
+  <%= link_to approvals_path, class: "btn-primary" do %>Review <%= pluralize(@pending, "approval") %><% end %>
+<% end %>
+
+<section class="mb-6 grid grid-cols-2 gap-4 lg:grid-cols-5">
+  <% max_slot = @slot_usage.max_by { |_, used, cap| cap.zero? ? 0 : used / cap } %>
+  <% tiles = [
+       [ "Orders this week", @orders_this_week, "live orders for #{day(@friday, '%-d %b')}" ],
+       [ "Revenue this week", money(@revenue_this_week), "paid only" ],
+       [ "Fullest slot", max_slot ? "#{(100 * max_slot[1] / [ max_slot[2], 1 ].max).round}%" : "–", max_slot ? "#{max_slot[0]} · #{max_slot[1].round(1).to_s.sub(/\.0\z/, '')}/#{max_slot[2]}" : "no bookings" ],
+       [ "Pending approvals", @pending, "agent proposals" ],
+       [ "Agent success", @agent[:success_rate] ? "#{@agent[:success_rate]}%" : "–", @agent[:first_try_rate] ? "#{@agent[:first_try_rate]}% on the first try" : "no runs yet" ]
+     ] %>
+  <% tiles.each do |label, value, sub| %>
+    <div class="card px-5 py-4"><p class="stat-label"><%= label %></p><p class="stat-value"><%= value %></p><p class="mt-0.5 text-xs text-muted"><%= sub %></p></div>
+  <% end %>
+</section>
+
+<div class="mb-6 grid gap-6 lg:grid-cols-3">
+  <%= render "dashboard/revenue_chart", weeks: @weekly_revenue, current: @friday %>
+  <%= render "dashboard/flavour_chart", mix: @flavour_mix %>
+</div>
+
+<div class="grid gap-6 lg:grid-cols-3">
+  <section class="card lg:col-span-2" aria-labelledby="attention-title">
+    <div class="card-header"><h2 id="attention-title">Needs attention</h2><span class="text-xs text-muted">From plans, anomalies and agent runs</span></div>
+    <% if @attention.empty? %>
+      <div class="empty"><%= icon :check, class: "size-6 text-emerald-500" %>All clear.</div>
+    <% else %>
+      <ul class="divide-y divide-line">
+        <% @attention.first(6).each do |item| %>
+          <li class="flex items-start gap-3 px-5 py-3 text-sm">
+            <%= status_badge item[:severity] %>
+            <span class="flex-1"><%= item[:text] %></span>
+            <%= link_to item[:label], item[:path], class: "shrink-0 text-xs text-accent-700 hover:underline" %>
+          </li>
+        <% end %>
+      </ul>
+    <% end %>
+  </section>
+
+  <section class="card" aria-labelledby="slots-title">
+    <div class="card-header"><h2 id="slots-title">Slot capacity</h2><span class="text-xs text-muted"><%= day(@friday, "%-d %b") %></span></div>
+    <% if @slot_usage.empty? %>
+      <p class="px-5 py-4 text-sm text-muted">No bookings.</p>
+    <% else %>
+      <ul class="space-y-4 px-5 py-4">
+        <% @slot_usage.each do |label, used, cap| %>
+          <% pct = cap.zero? ? 100 : 100.0 * used / cap %>
+          <li>
+            <div class="flex justify-between text-sm"><span><%= label %></span><span class="tabular-nums <%= 'font-semibold text-red-700' if pct > 100 %>"><%= used.round(1).to_s.sub(/\.0\z/, "") %> / <%= cap %></span></div>
+            <div class="meter mt-1.5"><div class="meter-bar <%= 'bg-red-500' if pct > 100 %>" style="width: <%= [ pct, 100 ].min.round(1) %>%"></div></div>
+          </li>
+        <% end %>
+      </ul>
+    <% end %>
+    <div class="border-t border-line px-5 py-3">
+      <h3 class="mb-2 text-xs font-medium uppercase tracking-wide text-muted">Recent agent runs</h3>
+      <ul class="space-y-1.5 text-sm">
+        <% @recent_runs.each do |run| %>
+          <li class="flex items-center justify-between gap-2"><%= link_to run.task_label, agent_run_path(run), class: "truncate hover:text-accent-700" %><%= status_badge run.status %></li>
+        <% end %>
+      </ul>
+    </div>
+  </section>
+</div>

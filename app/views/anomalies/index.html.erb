@@ -16,9 +16,9 @@
   <% else %>
     <ul class="divide-y divide-line">
       <% @anomalies.each do |a| %>
-        <li class="flex items-start gap-4 px-5 py-4">
+        <li class="flex flex-wrap items-start gap-x-4 gap-y-2 px-5 py-4 sm:flex-nowrap">
           <%= status_badge a.severity %>
-          <div class="min-w-0 flex-1">
+          <div class="min-w-0 flex-1 basis-56">
             <p class="text-sm font-medium"><%= a.kind.humanize %> <span class="font-normal text-muted">· week of <%= day(a.delivery_date, "%-d %b") %></span></p>
             <p class="mt-0.5 text-sm"><%= a.summary %></p>
             <p class="mt-1 text-xs text-muted">Found by <%= a.detected_by == "agent" ? "the agent (confirmed by rules)" : "the rules" %><%= " · acknowledged by #{a.details['acknowledged_by']}" if a.details["acknowledged_by"] %><%= " · #{a.details['resolution']}" if a.details["resolution"] %></p>

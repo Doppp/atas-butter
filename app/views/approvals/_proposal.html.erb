@@ -25,7 +25,7 @@
       <details class="group">
         <summary class="btn-secondary btn-sm cursor-pointer list-none">Reject…</summary>
         <%= form_with url: reject_proposal_path(proposal), class: "mt-2 flex gap-2" do |f| %>
-          <%= f.text_field :reason, class: "input w-80", placeholder: "Why? (logged, and used for evals)", required: true, aria: { label: "Reason for rejecting" } %>
+          <%= f.text_field :reason, class: "input w-full sm:w-80", placeholder: "Why? (logged, and used for evals)", required: true, aria: { label: "Reason for rejecting" } %>
           <%= f.submit "Reject", class: "btn-danger btn-sm" %>
         <% end %>
       </details>

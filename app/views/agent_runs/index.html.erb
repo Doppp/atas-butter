@@ -29,7 +29,7 @@
     <% else %>
       <div class="overflow-x-auto">
         <table>
-          <thead class="bg-stone-50/70"><tr><th class="th">Run</th><th class="th">Subject</th><th class="th">Status</th><th class="th">Attempts</th><th class="th num">Latency</th></tr></thead>
+          <thead class="bg-stone-50/70"><tr><th class="th">Run</th><th class="th hidden sm:table-cell">Subject</th><th class="th">Status</th><th class="th">Attempts</th><th class="th num hidden sm:table-cell">Latency</th></tr></thead>
           <tbody><% @page.records.each do |run| %><%= render "agent_runs/row", run: %><% end %></tbody>
         </table>
       </div>

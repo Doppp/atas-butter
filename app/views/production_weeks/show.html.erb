@@ -16,7 +16,7 @@
         <% else %>
           Approved <%= l(@week.approved_at, format: "%a %-d %b, %H:%M") if @week.approved_at %> by <%= @week.approved_by %>. Snapshot of <%= pluralize(@plan.dig("orders", "count"), "order") %>.
         <% end %>
-        <span class="kbd">[</span> <span class="kbd">]</span> to switch weeks
+        <span class="hidden sm:inline"><span class="kbd">[</span> <span class="kbd">]</span> to switch weeks</span>
       </p>
     </div>
     <div class="flex items-center gap-2">

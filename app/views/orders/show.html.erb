@@ -11,7 +11,7 @@
 <div class="grid gap-6 lg:grid-cols-3">
   <section class="card lg:col-span-2">
     <div class="card-header"><h2>Items</h2><%= status_badge o.status %></div>
-    <table>
+    <div class="overflow-x-auto"><table>
       <thead><tr><th class="th">Product</th><th class="th num">Qty</th><th class="th num">Price</th><th class="th num">Line total</th></tr></thead>
       <tbody>
         <% o.line_items.each do |li| %>
@@ -32,7 +32,7 @@
         <tr><td class="td text-muted" colspan="3">Delivery</td><td class="td num"><%= o.delivery_fee_cents.zero? ? "Free" : money(o.delivery_fee_cents) %></td></tr>
         <tr class="tr"><td class="td font-semibold" colspan="3">Total</td><td class="td num font-semibold"><%= money(o.total_cents) %></td></tr>
       </tfoot>
-    </table>
+    </table></div>
   </section>
 
   <div class="space-y-6">

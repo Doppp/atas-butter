@@ -36,7 +36,7 @@
   <% if @batches.empty? %>
     <div class="empty">Nothing imported yet.</div>
   <% else %>
-    <table>
+    <div class="overflow-x-auto"><table>
       <thead><tr><th class="th">When</th><th class="th">Source</th><th class="th">File</th><th class="th num">Rows</th><th class="th num">Created</th><th class="th num">Skipped</th><th class="th num">Errors</th></tr></thead>
       <tbody>
         <% @batches.each do |b| %>
@@ -49,6 +49,6 @@
           </tr>
         <% end %>
       </tbody>
-    </table>
+    </table></div>
   <% end %>
 </section>

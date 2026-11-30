@@ -31,15 +31,17 @@
     <% else %>
       <div class="overflow-x-auto">
         <table>
-          <thead class="bg-stone-50/70"><tr><th class="th">Order</th><th class="th">Customer</th><th class="th">Slot</th><th class="th">Channel</th><th class="th">Status</th><th class="th num">Total</th></tr></thead>
+          <thead class="bg-stone-50/70"><tr><th class="th">Order</th><th class="th">Customer</th><th class="th hidden sm:table-cell">Slot</th><th class="th hidden md:table-cell">Channel</th><th class="th hidden sm:table-cell">Status</th><th class="th num">Total</th></tr></thead>
           <tbody>
             <% @page.records.each do |o| %>
               <tr class="tr hover:bg-stone-50/60" id="<%= dom_id(o) %>">
-                <td class="td"><%= link_to o.number, order_path(o), class: "font-medium text-ink hover:text-accent-700", data: { turbo_frame: "_top" } %><p class="text-xs text-muted"><%= l(o.placed_at, format: "%-d %b %H:%M") %></p></td>
-                <td class="td"><p><%= o.customer.display_name %></p><p class="text-xs text-muted"><%= o.customer.masked_email %></p></td>
-                <td class="td whitespace-nowrap"><%= day(o.delivery_slot.date) %> <span class="text-xs text-muted"><%= o.delivery_slot.kind %></span></td>
-                <td class="td"><span class="badge-neutral"><%= o.channel.humanize %></span></td>
-                <td class="td"><%= status_badge o.status, label: (o.pending_payment? && o.payment_due_at&.past? ? "Overdue" : nil) %></td>
+                <td class="td"><%= link_to o.number, order_path(o), class: "whitespace-nowrap font-medium text-ink hover:text-accent-700", data: { turbo_frame: "_top" } %><p class="whitespace-nowrap text-xs text-muted"><%= l(o.placed_at, format: "%-d %b %H:%M") %></p>
+                  <p class="whitespace-nowrap text-xs text-muted sm:hidden"><%= day(o.delivery_slot.date, "%-d %b") %> · <%= o.delivery_slot.kind %></p></td>
+                <td class="td"><p class="whitespace-nowrap"><%= o.customer.display_name %></p><p class="hidden text-xs text-muted sm:block"><%= o.customer.masked_email %></p>
+                  <p class="mt-1 sm:hidden"><%= status_badge o.status, label: (o.pending_payment? && o.payment_due_at&.past? ? "Overdue" : nil) %></p></td>
+                <td class="td hidden whitespace-nowrap sm:table-cell"><%= day(o.delivery_slot.date) %> <span class="text-xs text-muted"><%= o.delivery_slot.kind %></span></td>
+                <td class="td hidden md:table-cell"><span class="badge-neutral"><%= o.channel.humanize %></span></td>
+                <td class="td hidden sm:table-cell"><%= status_badge o.status, label: (o.pending_payment? && o.payment_due_at&.past? ? "Overdue" : nil) %></td>
                 <td class="td num font-medium"><%= money(o.total_cents) %></td>
               </tr>
             <% end %>

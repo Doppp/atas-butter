@@ -1,6 +1,6 @@
 <%= turbo_stream_from "approvals" %>
 <%= page_header "Approvals", "Anything that changes production or reaches a customer waits here. The rules have already checked it." %>
-<p class="-mt-5 mb-6 text-xs text-muted"><span class="kbd">j</span> <span class="kbd">k</span> move · <span class="kbd">a</span> approve · <span class="kbd">r</span> reject with a reason</p>
+<p class="-mt-5 mb-6 hidden text-xs text-muted sm:block"><span class="kbd">j</span> <span class="kbd">k</span> move · <span class="kbd">a</span> approve · <span class="kbd">r</span> reject with a reason</p>
 
 <div data-controller="queue">
   <div id="proposals" class="space-y-4">

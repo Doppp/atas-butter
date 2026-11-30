@@ -1,6 +1,6 @@
 <div id="eval_results">
   <% if eval_run.nil? %>
-    <div class="card empty"><%= icon :chart, class: "size-6 text-stone-300" %>No eval runs yet. Run them here or with <code class="kbd">bin/rails evals:run</code>.</div>
+    <div class="card empty"><%= icon :chart, class: "size-6 text-stone-300" %><p>No eval runs yet. Run them here or with <code class="kbd">bin/rails evals:run</code>.</p></div>
   <% elsif eval_run.status == "running" %>
     <div class="card flex items-center gap-3 px-5 py-6 text-sm"><span class="size-2.5 animate-pulse rounded-full bg-accent-500"></span>Running eval cases. Results appear here when they're done.</div>
   <% elsif eval_run.status == "failed" %>
@@ -16,7 +16,7 @@
     <% eval_run.results.group_by { |r| r["task"] }.each do |task, rows| %>
       <section class="card mb-6">
         <div class="card-header"><h2><%= task.humanize %></h2><span class="text-xs text-muted"><%= rows.count { |r| r["pass"] } %>/<%= rows.size %> passed</span></div>
-        <table>
+        <div class="overflow-x-auto"><table>
           <thead><tr><th class="th">Case</th><th class="th">Expected</th><th class="th">Actual</th><th class="th">Rules said</th><th class="th num">Result</th></tr></thead>
           <tbody>
             <% rows.each do |r| %>
@@ -29,7 +29,7 @@
               </tr>
             <% end %>
           </tbody>
-        </table>
+        </table></div>
       </section>
     <% end %>
     <p class="text-xs text-muted">Run <%= l(eval_run.finished_at, format: "%-d %b %Y, %H:%M") %>. Each case runs in its own rolled-back transaction against a known world.</p>

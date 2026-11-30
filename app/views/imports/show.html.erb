@@ -1,0 +1,26 @@
+<%= page_header "Import #{l(@batch.created_at, format: '%-d %b %H:%M')}", "#{@batch.source.humanize} · #{@batch.filename}" do %>
+  <%= link_to "All imports", imports_path, class: "btn-secondary" %>
+<% end %>
+<section class="mb-6 grid grid-cols-2 gap-4 sm:grid-cols-4">
+  <% [ [ "Rows", @batch.rows_count ], [ "Created", @batch.created_count ], [ "Already imported", @batch.skipped_count ], [ "Errors", @batch.row_errors.size ] ].each do |label, v| %>
+    <div class="card px-5 py-4"><p class="stat-label"><%= label %></p><p class="stat-value"><%= v %></p></div>
+  <% end %>
+</section>
+<% if @batch.row_errors.any? %>
+  <section class="card mb-6">
+    <div class="card-header"><h2>Rows not imported</h2></div>
+    <table><thead><tr><th class="th">Line</th><th class="th">Order</th><th class="th">Problem</th></tr></thead>
+      <tbody><% @batch.row_errors.each do |e| %><tr class="tr"><td class="td num"><%= e["line"] %></td><td class="td"><%= e["order"] %></td><td class="td text-red-700"><%= e["error"] %></td></tr><% end %></tbody></table>
+  </section>
+<% end %>
+<section class="card">
+  <div class="card-header"><h2>Orders created</h2><%= link_to "Open in Orders", orders_path, class: "text-sm text-accent-700 hover:underline" %></div>
+  <% orders = @batch.orders.includes(:customer, :delivery_slot).order(:placed_at) %>
+  <% if orders.empty? %><div class="empty">No new orders.</div><% else %>
+    <table><tbody>
+      <% orders.each do |o| %>
+        <tr class="tr"><td class="td"><%= link_to o.number, order_path(o), class: "font-medium hover:text-accent-700" %></td><td class="td"><%= o.customer.name %></td><td class="td"><%= o.delivery_slot.label %></td><td class="td"><%= status_badge o.status %></td><td class="td num"><%= money(o.total_cents) %></td></tr>
+      <% end %>
+    </tbody></table>
+  <% end %>
+</section>

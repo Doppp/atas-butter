@@ -3,6 +3,20 @@ Rails.application.routes.draw do
 
   root "dashboard#show"
 
+  resources :orders, only: %i[index show new create] do
+    collection { post :quote }
+    member do
+      post :mark_paid
+      post :cancel
+    end
+  end
+  resources :imports, only: %i[index show create] do
+    collection do
+      post :sample
+      post :reset_demo
+      get "samples/:kind", action: :download_sample, as: :download_sample
+    end
+  end
   resources :production_weeks, path: "production", param: :delivery_date, only: %i[index show] do
     member do
       post :approve

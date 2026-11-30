@@ -1,0 +1,23 @@
+<section id="quote" class="card" aria-live="polite">
+  <div class="card-header"><h2>Quote</h2><span class="text-xs text-muted">Live</span></div>
+  <% if quote.nil? || quote.lines.empty? %>
+    <p class="px-5 py-6 text-sm text-muted">Add products to see the price and capacity check.</p>
+  <% else %>
+    <dl class="space-y-1.5 px-5 py-4 text-sm">
+      <div class="flex justify-between"><dt class="text-muted">Subtotal</dt><dd class="tabular-nums"><%= money(quote.subtotal_cents) %></dd></div>
+      <% if quote.discount_cents.positive? %><div class="flex justify-between"><dt class="text-muted">Promo</dt><dd class="tabular-nums">−<%= money(quote.discount_cents) %></dd></div><% end %>
+      <div class="flex justify-between"><dt class="text-muted">Delivery <span class="text-xs">(<%= quote.delivery.reason %>)</span></dt><dd class="tabular-nums"><%= quote.delivery_fee_cents.zero? ? "Free" : money(quote.delivery_fee_cents) %></dd></div>
+      <div class="flex justify-between border-t border-line pt-2 font-semibold"><dt>Total</dt><dd class="tabular-nums"><%= money(quote.total_cents) %></dd></div>
+    </dl>
+    <% if capacity %>
+      <div class="border-t border-line px-5 py-3 text-xs">
+        <p class="<%= capacity.ok? ? 'text-muted' : 'font-medium text-red-700' %>">Slot after this order: <%= capacity.slot_used.to_f.round(1) %> / <%= capacity.slot_capacity %> slabs</p>
+        <div class="meter mt-1.5"><div class="meter-bar <%= 'bg-red-500' unless capacity.ok? %>" style="width: <%= [ 100.0 * capacity.slot_used / [ capacity.slot_capacity, 1 ].max, 100 ].min.round %>%"></div></div>
+      </div>
+    <% end %>
+    <% errs = quote.errors + (capacity&.errors || []) %>
+    <% if errs.any? %>
+      <ul class="border-t border-line px-5 py-3 text-xs text-red-700"><% errs.each do |e| %><li><%= e %></li><% end %></ul>
+    <% end %>
+  <% end %>
+</section>

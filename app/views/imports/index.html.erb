@@ -1,0 +1,54 @@
+<%= page_header "Imports", "Bring in Shopify orders (CSV or JSON) or 2023-style Google Form responses." %>
+
+<div class="grid gap-6 lg:grid-cols-3">
+  <section class="card lg:col-span-2">
+    <div class="card-header"><h2>Upload a file</h2></div>
+    <%= form_with url: imports_path, multipart: true, class: "grid gap-4 p-5 sm:grid-cols-[1fr_auto_auto] sm:items-end" do |f| %>
+      <div><%= label_tag :file, "File", class: "label" %><%= file_field_tag :file, accept: ".csv,.json", class: "input file:mr-3 file:rounded-md file:border-0 file:bg-stone-100 file:px-3 file:py-1 file:text-sm", required: true %></div>
+      <div><%= label_tag :format_type, "Format", class: "label" %><%= select_tag :format_type, options_for_select([ [ "Shopify CSV", "shopify_csv" ], [ "Shopify JSON", "shopify_json" ], [ "Google Form CSV", "google_form_csv" ] ]), class: "input" %></div>
+      <%= f.submit "Import", class: "btn-primary" %>
+    <% end %>
+    <p class="border-t border-line px-5 py-3 text-xs text-muted">
+      Re-importing a file skips orders already loaded. Rows with problems are listed, never half-imported.
+      Shopify orders were already accepted by Shopify, so they're recorded as-is and over-capacity shows up as an anomaly.
+      Form responses go through the same price and capacity checks as manual orders.
+    </p>
+  </section>
+
+  <section class="card">
+    <div class="card-header"><h2>Sample data</h2></div>
+    <div class="space-y-3 p-5 text-sm">
+      <p class="text-muted">Generated for the next open delivery week, with fictional customers only.</p>
+      <div class="flex flex-wrap gap-2">
+        <%= button_to "Import sample Shopify CSV", sample_imports_path(kind: "shopify_csv"), class: "btn-secondary btn-sm" %>
+        <%= button_to "Import sample form CSV", sample_imports_path(kind: "google_form_csv"), class: "btn-secondary btn-sm" %>
+      </div>
+      <p class="text-xs text-muted">Download: <%= link_to "Shopify CSV", download_sample_imports_path("shopify_csv"), class: "text-accent-700 hover:underline", data: { turbo: false } %> · <%= link_to "Google Form CSV", download_sample_imports_path("google_form_csv"), class: "text-accent-700 hover:underline", data: { turbo: false } %></p>
+      <div class="border-t border-line pt-3">
+        <%= button_to "Reset all demo data", reset_demo_imports_path, class: "btn-danger btn-sm", form: { data: { turbo_confirm: "Replace all orders, plans and agent history with freshly generated demo data?" } } %>
+      </div>
+    </div>
+  </section>
+</div>
+
+<section class="card mt-6">
+  <div class="card-header"><h2>Recent imports</h2></div>
+  <% if @batches.empty? %>
+    <div class="empty">Nothing imported yet.</div>
+  <% else %>
+    <table>
+      <thead><tr><th class="th">When</th><th class="th">Source</th><th class="th">File</th><th class="th num">Rows</th><th class="th num">Created</th><th class="th num">Skipped</th><th class="th num">Errors</th></tr></thead>
+      <tbody>
+        <% @batches.each do |b| %>
+          <tr class="tr hover:bg-stone-50/60">
+            <td class="td"><%= link_to l(b.created_at, format: "%-d %b %H:%M"), import_path(b), class: "font-medium hover:text-accent-700" %></td>
+            <td class="td"><span class="badge-neutral"><%= b.source.humanize %></span></td>
+            <td class="td text-muted"><%= b.filename %></td>
+            <td class="td num"><%= b.rows_count %></td><td class="td num"><%= b.created_count %></td><td class="td num"><%= b.skipped_count %></td>
+            <td class="td num"><%= b.row_errors.any? ? tag.span(b.row_errors.size, class: "badge-red") : "0" %></td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  <% end %>
+</section>

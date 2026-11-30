@@ -1,0 +1,52 @@
+<%= page_header "Orders", "Every channel in one list. Capacity and pricing rules apply to all of them." do %>
+  <%= link_to imports_path, class: "btn-secondary" do %><%= icon :upload, class: "size-4" %> Import<% end %>
+  <%= link_to "New order", new_order_path, class: "btn-primary", data: { shortcut: "n" }, title: "New order (n)" %>
+<% end %>
+
+<%= form_with url: orders_path, method: :get, class: "card mb-4 flex flex-wrap items-end gap-3 px-4 py-3",
+      data: { controller: "autosubmit", turbo_frame: "orders", turbo_action: "advance" } do |f| %>
+  <div class="min-w-48 flex-1">
+    <%= f.label :q, "Search", class: "label" %>
+    <%= f.search_field :q, value: params[:q], placeholder: "Order number, name or email", class: "input", data: { action: "input->autosubmit#submit" } %>
+  </div>
+  <div>
+    <%= f.label :status, "Status", class: "label" %>
+    <%= f.select :status, [ [ "All statuses", "" ] ] + Order::STATUSES.map { |s| [ s.humanize, s ] }, { selected: params[:status] }, class: "input", data: { action: "autosubmit#submit" } %>
+  </div>
+  <div>
+    <%= f.label :channel, "Channel", class: "label" %>
+    <%= f.select :channel, [ [ "All channels", "" ] ] + Order::CHANNELS.map { |c| [ c.humanize, c ] }, { selected: params[:channel] }, class: "input", data: { action: "autosubmit#submit" } %>
+  </div>
+  <div>
+    <%= f.label :week, "Delivery week", class: "label" %>
+    <%= f.select :week, [ [ "All weeks", "" ] ] + @weeks.map { |d| [ "Fri #{d.strftime('%-d %b')}", d.iso8601 ] }, { selected: params[:week] }, class: "input", data: { action: "autosubmit#submit" } %>
+  </div>
+  <noscript><%= f.submit "Filter", class: "btn-secondary" %></noscript>
+<% end %>
+
+<%= turbo_frame_tag "orders", data: { turbo_action: "advance" } do %>
+  <div class="card overflow-hidden">
+    <% if @page.records.empty? %>
+      <div class="empty"><%= icon :receipt, class: "size-6 text-stone-300" %>No orders match these filters.</div>
+    <% else %>
+      <div class="overflow-x-auto">
+        <table>
+          <thead class="bg-stone-50/70"><tr><th class="th">Order</th><th class="th">Customer</th><th class="th">Slot</th><th class="th">Channel</th><th class="th">Status</th><th class="th num">Total</th></tr></thead>
+          <tbody>
+            <% @page.records.each do |o| %>
+              <tr class="tr hover:bg-stone-50/60" id="<%= dom_id(o) %>">
+                <td class="td"><%= link_to o.number, order_path(o), class: "font-medium text-ink hover:text-accent-700", data: { turbo_frame: "_top" } %><p class="text-xs text-muted"><%= l(o.placed_at, format: "%-d %b %H:%M") %></p></td>
+                <td class="td"><p><%= o.customer.name %></p><p class="text-xs text-muted"><%= o.customer.email %></p></td>
+                <td class="td whitespace-nowrap"><%= day(o.delivery_slot.date) %> <span class="text-xs text-muted"><%= o.delivery_slot.kind %></span></td>
+                <td class="td"><span class="badge-neutral"><%= o.channel.humanize %></span></td>
+                <td class="td"><%= status_badge o.status, label: (o.pending_payment? && o.payment_due_at&.past? ? "Overdue" : nil) %></td>
+                <td class="td num font-medium"><%= money(o.total_cents) %></td>
+              </tr>
+            <% end %>
+          </tbody>
+        </table>
+      </div>
+    <% end %>
+    <%= render "shared/pagination", page: @page %>
+  </div>
+<% end %>

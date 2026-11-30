@@ -1,0 +1,8 @@
+<nav class="flex items-center justify-between border-t border-line px-4 py-3 text-sm" aria-label="Pagination">
+  <p class="text-muted"><%= page.range %> of <%= page.total %></p>
+  <div class="flex gap-2">
+    <% q = request.query_parameters %>
+    <%= link_to "Previous", url_for(q.merge(page: page.page - 1)), class: [ "btn-secondary btn-sm", ("pointer-events-none opacity-40" unless page.prev?) ], aria: { disabled: !page.prev? } %>
+    <%= link_to "Next", url_for(q.merge(page: page.page + 1)), class: [ "btn-secondary btn-sm", ("pointer-events-none opacity-40" unless page.next?) ], aria: { disabled: !page.next? } %>
+  </div>
+</nav>

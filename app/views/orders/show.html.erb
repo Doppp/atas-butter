@@ -1,0 +1,56 @@
+<% o = @order %>
+<%= page_header o.number, "#{o.channel.humanize} order · placed #{l(o.placed_at, format: '%a %-d %b %Y, %H:%M')}" do %>
+  <% if o.pending_payment? || o.expired? %>
+    <%= button_to "Mark paid", mark_paid_order_path(o), class: "btn-primary", data: { shortcut: "p" }, title: "Mark paid (p)" %>
+  <% end %>
+  <% unless o.cancelled? %>
+    <%= button_to "Cancel order", cancel_order_path(o), class: "btn-danger" %>
+  <% end %>
+<% end %>
+
+<div class="grid gap-6 lg:grid-cols-3">
+  <section class="card lg:col-span-2">
+    <div class="card-header"><h2>Items</h2><%= status_badge o.status %></div>
+    <table>
+      <thead><tr><th class="th">Product</th><th class="th num">Qty</th><th class="th num">Price</th><th class="th num">Line total</th></tr></thead>
+      <tbody>
+        <% o.line_items.each do |li| %>
+          <tr class="tr">
+            <td class="td"><p class="font-medium"><%= li.sku.name %></p>
+              <% if li.sku.box? %><p class="text-xs text-muted"><%= li.components.map { |c| "#{c.quantity} × #{c.sku.flavour.name}" }.join(" · ") %></p>
+              <% elsif li.sku.pack? %><p class="text-xs text-muted"><%= li.sku.components.map { |c| c.component_sku.name }.join(" · ") %></p><% end %>
+            </td>
+            <td class="td num"><%= li.quantity %></td>
+            <td class="td num"><%= money(li.unit_price_cents) %></td>
+            <td class="td num"><%= money(li.unit_price_cents * li.quantity) %></td>
+          </tr>
+        <% end %>
+      </tbody>
+      <tfoot class="text-sm">
+        <tr class="tr"><td class="td text-muted" colspan="3">Subtotal</td><td class="td num"><%= money(o.subtotal_cents) %></td></tr>
+        <% if o.discount_cents.positive? %><tr><td class="td text-muted" colspan="3">Promo <%= o.promo_code %></td><td class="td num">−<%= money(o.discount_cents) %></td></tr><% end %>
+        <tr><td class="td text-muted" colspan="3">Delivery</td><td class="td num"><%= o.delivery_fee_cents.zero? ? "Free" : money(o.delivery_fee_cents) %></td></tr>
+        <tr class="tr"><td class="td font-semibold" colspan="3">Total</td><td class="td num font-semibold"><%= money(o.total_cents) %></td></tr>
+      </tfoot>
+    </table>
+  </section>
+
+  <div class="space-y-6">
+    <section class="card card-body space-y-3 text-sm">
+      <h2>Customer</h2>
+      <p><%= o.customer.name %><br><span class="text-muted"><%= o.customer.email %></span></p>
+      <p class="text-muted">Postcode <%= o.postcode.presence || "–" %></p>
+    </section>
+    <section class="card card-body space-y-2 text-sm">
+      <h2>Fulfilment</h2>
+      <p><%= o.delivery_slot.label %></p>
+      <p><%= link_to "Production run for #{day(o.delivery_slot.delivery_friday)}", production_week_path(o.delivery_slot.delivery_friday.iso8601), class: "text-accent-700 hover:underline" %></p>
+      <% if o.pending_payment? %>
+        <p class="<%= o.payment_due_at&.past? ? 'text-red-700' : 'text-muted' %>">PayNow due <%= l(o.payment_due_at, format: "%a %-d %b, %H:%M") %></p>
+      <% end %>
+      <% if o.capacity_override_reason %>
+        <p class="rounded-lg bg-accent-50 p-2 text-xs text-accent-800">Capacity override: <%= o.capacity_override_reason %></p>
+      <% end %>
+    </section>
+  </div>
+</div>

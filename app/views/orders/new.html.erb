@@ -1,0 +1,52 @@
+<%= page_header "New order", "Manual or B2B. Priced, capacity-checked and given a PayNow deadline before it's accepted." %>
+
+<%= form_with scope: :order, url: orders_path, class: "grid gap-6 lg:grid-cols-3",
+      data: { controller: "autosubmit", autosubmit_url_value: quote_orders_path, action: "input->autosubmit#submit change->autosubmit#submit" } do |f| %>
+  <div class="space-y-6 lg:col-span-2">
+    <% if @errors.present? %>
+      <div class="card border-red-200 bg-red-50/40 px-5 py-4 text-sm text-red-800" role="alert">
+        <p class="font-medium">The order wasn't placed:</p>
+        <ul class="mt-1 list-disc pl-5"><% @errors.each do |e| %><li><%= e %></li><% end %></ul>
+      </div>
+    <% end %>
+    <section class="card card-body grid gap-4 sm:grid-cols-2">
+      <div><%= f.label :channel, "Channel", class: "label" %><%= f.select :channel, [ [ "Manual", "manual" ], [ "B2B", "b2b" ] ], { selected: @form[:channel] }, class: "input" %></div>
+      <div><%= f.label :slot_id, "Slot", class: "label" %><%= f.select :slot_id, @slots.map { |s| [ s.label, s.id ] }, { selected: @form[:slot_id], include_blank: "Choose…" }, class: "input", required: true %></div>
+      <div><%= f.label :name, "Customer name", class: "label" %><%= f.text_field :name, value: @form[:name], class: "input", required: true %></div>
+      <div><%= f.label :email, "Email", class: "label" %><%= f.email_field :email, value: @form[:email], class: "input", required: true %></div>
+      <div><%= f.label :postcode, "Postcode", class: "label" %><%= f.text_field :postcode, value: @form[:postcode], class: "input", inputmode: "numeric", maxlength: 6 %></div>
+      <div><%= f.label :promo_code, "Promo code", class: "label" %><%= f.text_field :promo_code, value: @form[:promo_code], class: "input uppercase" %></div>
+    </section>
+
+    <section class="card">
+      <div class="card-header"><h2>Products</h2><span class="text-xs text-muted">Quantities</span></div>
+      <div class="grid gap-x-6 gap-y-3 p-5 sm:grid-cols-2">
+        <% Sku.where.not(kind: "box").each do |sku| %>
+          <label class="flex items-center justify-between gap-3 text-sm">
+            <span><%= sku.name %> <span class="text-muted"><%= money(sku.price_cents) %></span></span>
+            <%= number_field_tag "order[quantities][#{sku.code}]", @form.dig(:quantities, sku.code), min: 0, max: 500, class: "input w-20 text-right", aria: { label: "#{sku.name} quantity" } %>
+          </label>
+        <% end %>
+      </div>
+      <div class="border-t border-line p-5">
+        <p class="text-sm font-medium">Atas Butter Box <span class="text-muted">(<%= money(Sku.find_by(code: "ABB")&.price_cents) %>, choose 3 × 50 g)</span></p>
+        <div class="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-4">
+          <% Flavour.all.each do |fl| %>
+            <label class="flex items-center justify-between gap-2 text-sm"><span><%= fl.name %></span>
+              <%= number_field_tag "order[box][#{fl.code}-50]", @form.dig(:box, "#{fl.code}-50"), min: 0, max: 3, class: "input w-16 text-right", aria: { label: "Box: #{fl.name}" } %></label>
+          <% end %>
+        </div>
+      </div>
+    </section>
+
+    <section class="card card-body">
+      <%= f.label :override_reason, "Capacity override reason (B2B / manual only)", class: "label" %>
+      <%= f.text_field :override_reason, value: @form[:override_reason], class: "input", placeholder: "Only if this order must go in beyond capacity. It's recorded on the order." %>
+    </section>
+  </div>
+
+  <div class="space-y-4 lg:sticky lg:top-8 lg:self-start">
+    <%= render "orders/quote", quote: @quote, capacity: nil %>
+    <%= f.submit "Place order", class: "btn-primary w-full" %>
+  </div>
+<% end %>

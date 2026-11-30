@@ -24,8 +24,10 @@ module Demo
 
     def self.call(**) = new(**).call
 
-    def initialize(seed: 2023, today: Date.current, past_weeks: 8, future_weeks: 2)
+    def initialize(seed: 2023, today: Date.current, past_weeks: 8, future_weeks: 2, with_agent: true)
       @rng = Random.new(seed)
+      @seed = seed
+      @with_agent = with_agent
       @today = today
       @now = Time.zone.parse("#{today} 09:00")
       @past_weeks = past_weeks
@@ -41,6 +43,7 @@ module Demo
       fridays.each { |friday| generate_week(friday) }
       plant_anomalies
       plan_weeks
+      seed_agent_history if @with_agent
       self
     end
 
@@ -62,7 +65,7 @@ module Demo
 
     def demo_models
       # Agent tables are added in later steps; delete children before parents.
-      %w[ValidationResult Proposal AgentRun Message Anomaly EvalResult].filter_map(&:safe_constantize) +
+      [ Proposal, AgentRun, Message, Anomaly ] + %w[EvalRun].filter_map(&:safe_constantize) +
         [ ButterAllocation, ButterLot, ProductionWeek, LineItemComponent, LineItem, Order, ImportBatch,
           DeliverySlot, PromoEligibility, Customer ]
     end
@@ -215,6 +218,50 @@ module Demo
           week.refresh!(now: @now)
         end
       end
+    end
+
+    ISSUES = [
+      "Hi, my butter arrived quite soft this afternoon. Is it still OK to eat? Can I get a refund?",
+      "The driver couldn't find my unit and left. Can you redeliver tomorrow?",
+      "One of my slabs was missing from the box (I ordered Kombu, Smoked and Yuzu but only got two)."
+    ].freeze
+
+    # Agent activity, so the runs log, approvals queue and success rate have history.
+    # Runs use the configured fault rate, so some retries and fallbacks show up.
+    def seed_agent_history
+      provider = Agent::MockProvider.new(fault_rate: Agent.config[:fault_rate], seed: @seed, simulate_latency: false)
+      runner = Agent::Runner.new(provider:, sleeper: ->(_) { })
+      past, upcoming = fridays[@past_weeks - 1], fridays[@past_weeks + 1]
+
+      # Order confirmations for recent orders: mostly approved, one rejected with a reason.
+      recent = Order.for_delivery_date(fridays[@past_weeks]).where(status: %w[paid pending_payment]).order(:placed_at).limit(14)
+      recent.each_with_index do |order, i|
+        run = runner.run(:customer_message, order, kind: "confirmation")
+        backdate(run, order.placed_at + 4.minutes)
+        proposal = run.proposals.first or next
+        if i == 3
+          Agent::Decision.reject!(proposal, by: "Ops (demo)", reason: "Customer asked to pay by bank transfer; sent a custom note instead.")
+        else
+          Agent::Decision.approve!(proposal, by: "Ops (demo)")
+        end
+      end
+
+      # Customer issues from last week's deliveries, with replies drafted.
+      Order.for_delivery_date(past).where(status: "paid", fulfilment: "delivery").order(:id).limit(ISSUES.size).each_with_index do |order, i|
+        inbound = Message.create!(order:, direction: "inbound", kind: "customer_issue", status: "received", body: ISSUES[i],
+                                  created_at: Time.zone.parse("#{past} 19:30") + i.hours)
+        runner.run(:customer_message, order, kind: "delivery_issue_reply", in_reply_to_id: inbound.id)
+      end
+
+      # Next week's production plan and anomaly scan, waiting for approval.
+      runner.run(:production_plan, ProductionWeek.find_by!(delivery_date: upcoming))
+      runner.run(:anomaly_scan, ProductionWeek.find_by!(delivery_date: upcoming))
+      @stats[:agent_runs] = AgentRun.count
+    end
+
+    def backdate(run, at)
+      run.update_columns(created_at: at, started_at: at, finished_at: at + (run.latency_ms.to_i / 1000.0).seconds)
+      run.proposals.update_all(created_at: at)
     end
 
     def weighted(weights)

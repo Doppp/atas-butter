@@ -241,3 +241,11 @@ promos:
     per_customer_limit: 1
     whitelist_only: true
     description: Service recovery, 20% off (the original ISCREWEDUP)
+
+# Business details used in customer messages. All fictional for the demo.
+business:
+  name: Atas Butter
+  pickup_address: "12 Demo Lane, #01-01, Singapore 000000 (demo)"
+  paynow_uen: "DEMO-UEN-0000"
+  whatsapp: "+65 0000 0000"
+  email: "hello@atasbutter.example"

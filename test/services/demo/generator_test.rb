@@ -3,7 +3,18 @@ require "test_helper"
 class Demo::GeneratorTest < ActiveSupport::TestCase
   TODAY = Date.new(2026, 11, 30) # a Monday
 
-  def generate(seed: 7) = Demo::Generator.call(seed:, today: TODAY, past_weeks: 2, future_weeks: 1)
+  def generate(seed: 7, with_agent: false) = Demo::Generator.call(seed:, today: TODAY, past_weeks: 2, future_weeks: 1, with_agent:)
+
+  test "seeds agent history: decided and pending proposals, customer issues" do
+    travel_to Time.zone.parse("#{TODAY} 09:00")
+    generate(with_agent: true)
+    assert AgentRun.where(task: "customer_message").exists?
+    assert Proposal.where(status: "approved").exists?
+    assert Proposal.where(status: "rejected").where.not(rejection_reason: nil).exists?
+    assert Proposal.pending.where(kind: "production_plan").exists?
+    assert Proposal.pending.where(kind: "anomaly_action").exists?
+    assert_equal 3, Message.inbound.count
+  end
 
   test "is deterministic for a seed" do
     generate

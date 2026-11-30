@@ -24,7 +24,7 @@ module ActiveSupport
                      payment_due_at: nil, number: nil)
       @seq = (@seq || 0) + 1
       customer = Customer.find_or_create_by!(email: "customer#{@seq}@example.com") { |c| c.name = "Customer #{@seq}" }
-      order = Order.new(number: number || "T-#{@seq}", channel: "shopify", status:, customer:, delivery_slot: slot,
+      order = Order.new(number: number || "T-#{@seq}", channel: "shopify", status:, customer:, delivery_slot: slot, postcode: "520111",
                         placed_at:, payment_due_at: payment_due_at || (placed_at + 1.day).end_of_day)
       items.each { |code, q| order.line_items.build(sku: Sku.find_by!(code:), quantity: q) }
       boxes.each do |codes|

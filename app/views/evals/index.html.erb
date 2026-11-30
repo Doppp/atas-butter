@@ -1,0 +1,18 @@
+<%= turbo_stream_from "evals" %>
+<%= page_header "Evals", "#{Evals::Cases.all.size} fixed cases score the agent against the rules: each injected fault must be caught, and the final output must be right." do %>
+  <%= button_to "Run evals", evals_path, class: "btn-primary", data: { shortcut: "e" }, title: "Run evals (e)" %>
+<% end %>
+
+<%= render "evals/results", eval_run: @eval_run %>
+
+<% if @history.size > 1 %>
+  <section class="card mt-6">
+    <div class="card-header"><h2>History</h2></div>
+    <ul class="divide-y divide-line text-sm">
+      <% @history.each do |r| %>
+        <li class="flex justify-between px-5 py-2.5"><span><%= l(r.finished_at, format: "%-d %b %H:%M") %></span>
+          <span class="tabular-nums"><%= r.summary["passed"] %>/<%= r.summary["total"] %> passed · <%= r.summary["fault_catch_rate"] %>% of faults caught</span></li>
+      <% end %>
+    </ul>
+  </section>
+<% end %>

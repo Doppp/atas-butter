@@ -52,4 +52,11 @@ class AgentPagesTest < ActionDispatch::IntegrationTest
     post draft_reminders_messages_path
     assert_redirected_to messages_path(tab: "drafts")
   end
+
+  test "evals page and background run" do
+    get evals_path
+    assert_response :success
+    assert_enqueued_with(job: EvalRunJob) { post evals_path, as: :turbo_stream }
+    assert_match(/target="eval_results"/, response.body)
+  end
 end

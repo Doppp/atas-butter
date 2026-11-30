@@ -26,6 +26,7 @@ Rails.application.routes.draw do
       post :chase_payments
     end
   end
+  resources :evals, only: %i[index create]
   resources :anomalies, only: :index do
     member { post :resolve }
   end

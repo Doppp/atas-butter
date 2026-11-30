@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_30_000004) do
+ActiveRecord::Schema[8.1].define(version: 2026_11_30_000005) do
   create_table "butter_allocations", force: :cascade do |t|
     t.integer "butter_lot_id", null: false
     t.integer "production_week_id", null: false
@@ -50,6 +50,15 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_30_000004) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.index ["date", "kind", "window"], name: "index_delivery_slots_on_date_and_kind_and_window", unique: true
+  end
+
+  create_table "delivery_zones", force: :cascade do |t|
+    t.string "name", null: false
+    t.integer "fee_cents", null: false
+    t.json "prefixes", default: [], null: false
+    t.boolean "default_zone", default: false, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
   end
 
   create_table "flavours", force: :cascade do |t|
@@ -130,11 +139,15 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_30_000004) do
     t.string "external_ref"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.integer "promo_id"
+    t.string "fulfilment", default: "delivery", null: false
+    t.string "capacity_override_reason"
     t.index ["channel", "external_ref"], name: "index_orders_on_channel_and_external_ref", unique: true
     t.index ["customer_id"], name: "index_orders_on_customer_id"
     t.index ["delivery_slot_id"], name: "index_orders_on_delivery_slot_id"
     t.index ["import_batch_id"], name: "index_orders_on_import_batch_id"
     t.index ["number"], name: "index_orders_on_number", unique: true
+    t.index ["promo_id"], name: "index_orders_on_promo_id"
     t.index ["status"], name: "index_orders_on_status"
   end
 
@@ -148,6 +161,31 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_30_000004) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.index ["delivery_date"], name: "index_production_weeks_on_delivery_date", unique: true
+  end
+
+  create_table "promo_eligibilities", force: :cascade do |t|
+    t.integer "promo_id", null: false
+    t.string "email", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["promo_id", "email"], name: "index_promo_eligibilities_on_promo_id_and_email", unique: true
+    t.index ["promo_id"], name: "index_promo_eligibilities_on_promo_id"
+  end
+
+  create_table "promos", force: :cascade do |t|
+    t.string "code", null: false
+    t.string "discount_type", null: false
+    t.decimal "percent_off", precision: 5, scale: 2
+    t.integer "amount_off_cents"
+    t.integer "per_customer_limit"
+    t.integer "max_redemptions"
+    t.boolean "whitelist_only", default: false, null: false
+    t.date "starts_on"
+    t.date "ends_on"
+    t.string "description"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["code"], name: "index_promos_on_code", unique: true
   end
 
   create_table "recipe_ingredients", force: :cascade do |t|
@@ -212,6 +250,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_30_000004) do
   add_foreign_key "orders", "customers"
   add_foreign_key "orders", "delivery_slots"
   add_foreign_key "orders", "import_batches"
+  add_foreign_key "orders", "promos"
+  add_foreign_key "promo_eligibilities", "promos"
   add_foreign_key "recipe_ingredients", "flavours"
   add_foreign_key "recipe_ingredients", "ingredients"
   add_foreign_key "sku_components", "skus"

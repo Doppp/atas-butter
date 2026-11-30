@@ -14,6 +14,8 @@ module Catalog
         ingredients = load_ingredients(suppliers)
         flavours = load_flavours(ingredients)
         load_skus(flavours)
+        load_delivery_zones
+        load_promos
       end
       self
     end
@@ -55,6 +57,21 @@ module Catalog
         end
         rec.recipe_ingredients.where.not(id: keep).destroy_all
         [ f["code"], rec ]
+      end
+    end
+
+    def load_delivery_zones
+      (@data["delivery_zones"] || []).each do |z|
+        DeliveryZone.find_or_initialize_by(name: z["name"])
+                    .update!(fee_cents: z["fee_cents"], prefixes: z["prefixes"] || [], default_zone: z["default"] == true)
+      end
+    end
+
+    def load_promos
+      (@data["promos"] || []).each do |p|
+        Promo.find_or_initialize_by(code: p["code"])
+             .update!(p.slice("discount_type", "percent_off", "amount_off_cents", "per_customer_limit",
+                              "max_redemptions", "whitelist_only", "description").reverse_merge("whitelist_only" => false))
       end
     end
 

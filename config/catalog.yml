@@ -192,3 +192,44 @@ skus:
       name: Atas Butter Carrier Bag
       kind: extra
       price_cents: 200
+
+# Delivery tiers from the original "Postcode" tab. Longest matching prefix wins.
+delivery_zones:
+  - name: Standard
+    fee_cents: 800
+    default: true
+    prefixes: []
+  - name: CBD & Marina
+    fee_cents: 1200
+    prefixes: ["01", "02", "03", "04", "05", "06", "07", "08", "17", "18", "19", "22", "23"]
+  - name: Far West & North
+    fee_cents: 1800
+    prefixes: ["819", "708", "709", "718", "719", "629", "636", "637"]
+  - name: Sentosa
+    fee_cents: 2400
+    prefixes: ["098", "099"]
+
+# Demo promos, re-expressed with explicit types (see docs/original-system.md §3.2).
+promos:
+  - code: WELCOME10
+    discount_type: percent
+    percent_off: 10
+    per_customer_limit: 1
+    description: First order, 10% off items
+  - code: ONEYEAR
+    discount_type: percent
+    percent_off: 10
+    per_customer_limit: 1
+    description: Anniversary, 10% off items (the Shopify-era code)
+  - code: TASTING5
+    discount_type: fixed
+    amount_off_cents: 500
+    per_customer_limit: 1
+    whitelist_only: true
+    description: $5 off for tasting-session guests (the original 5TASTING)
+  - code: SORRY20
+    discount_type: percent
+    percent_off: 20
+    per_customer_limit: 1
+    whitelist_only: true
+    description: Service recovery, 20% off (the original ISCREWEDUP)

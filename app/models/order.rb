@@ -8,6 +8,7 @@ class Order < ApplicationRecord
   belongs_to :customer
   belongs_to :delivery_slot
   belongs_to :import_batch, optional: true
+  belongs_to :promo, optional: true
   has_many :line_items, dependent: :destroy
 
   validates :number, presence: true, uniqueness: true

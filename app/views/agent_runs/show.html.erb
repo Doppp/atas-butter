@@ -1,5 +1,5 @@
 <%= turbo_stream_from @run %>
-<%= page_header "#{@run.task_label} · run ##{@run.id}", "#{@run.provider} provider · #{run_subject_label(@run)} · #{l(@run.created_at, format: '%-d %b %Y, %H:%M:%S')}" %>
+<%= page_header "#{@run.task_label} · run ##{@run.id}", "Provider: #{@run.provider} · #{run_subject_label(@run)} · #{l(@run.created_at, format: '%-d %b %Y, %H:%M:%S')}" %>
 
 <div class="mb-6"><%= render "agent_runs/status_card", run: @run %></div>
 
@@ -25,7 +25,7 @@
             <% end %>
             <% if a["raw"] %>
               <details class="mt-2"><summary class="cursor-pointer text-xs text-muted hover:text-ink">Raw output</summary>
-                <pre class="mt-2 max-h-72 overflow-auto rounded-lg bg-stone-900 p-3 text-[11px] leading-relaxed text-stone-100"><%= pretty_json(a["raw"]) %></pre></details>
+                <pre class="mt-2 max-h-72 overflow-auto whitespace-pre-wrap break-words rounded-lg bg-stone-900 p-3 text-[11px] leading-relaxed text-stone-100"><%= pretty_json(a["raw"]) %></pre></details>
             <% end %>
           </li>
         <% end %>

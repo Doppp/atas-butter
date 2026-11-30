@@ -15,7 +15,10 @@
     <% elsif run.status == "failed" %><%= run.error %>
     <% else %>
       <%= pluralize(run.attempts.size, "attempt") %> · <%= number_with_delimiter(run.latency_ms) %> ms<%= " · caught: #{run.injected_faults.map(&:humanize).join(', ')}" if run.injected_faults.any? %>
-      · <% if run.proposals.any? %><%= link_to "#{pluralize(run.proposals.count, 'proposal')} to review", approvals_path, class: "text-accent-700 hover:underline", data: { turbo_frame: "_top" } %><% else %>nothing new to review<% end %>
+      · <% pending = run.proposals.count(&:pending?) %>
+      <% if pending.positive? %><%= link_to "#{pluralize(pending, 'proposal')} to review", approvals_path, class: "text-accent-700 hover:underline", data: { turbo_frame: "_top" } %>
+      <% elsif run.proposals.any? %><%= pluralize(run.proposals.size, "proposal") %> decided
+      <% else %>nothing new to review<% end %>
     <% end %>
   </p>
 </div>

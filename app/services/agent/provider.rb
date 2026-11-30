@@ -18,7 +18,7 @@ module Agent
       end
     end
 
-    def name = self.class.name.demodulize.underscore
+    def name = self.class.name.demodulize.underscore.delete_suffix("_provider")
 
     # task: Symbol, prompt: String, context: Hash, attempt: Integer (1-based),
     # feedback: Array<String> of errors from the previous attempt.

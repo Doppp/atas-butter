@@ -44,7 +44,7 @@ Then open http://localhost:3000. To start the server again later, run `bin/dev`.
 | Command | What it does |
 |---|---|
 | `bin/setup --skip-server` | Set up without starting the server |
-| `bin/rails test` | 101 tests: rules, importers, agent tasks, controllers, evals |
+| `bin/rails test` | 103 tests: rules, importers, agent tasks, controllers, evals |
 | `bin/rails evals:run` | Score the agent on the 27-case eval set (exits non-zero on any failure) |
 | `bin/rails db:seed` | Regenerate the demo data (also on the Imports page: *Reset all demo data*) |
 

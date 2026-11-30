@@ -54,6 +54,24 @@ module ApplicationHelper
     end
   end
 
+  # An "i" in a circle that explains something on hover or keyboard focus.
+  # The text is also linked to the button for screen readers (aria-describedby).
+  def info_tip(text, label:)
+    id = "tip-#{label.parameterize}"
+    tag.span(class: "tip relative inline-flex align-middle", data: { controller: "tooltip", action: "mouseenter->tooltip#show focusin->tooltip#show keydown->tooltip#dismiss" }) do
+      safe_join([
+        tag.button(type: "button", class: "inline-flex size-4 items-center justify-center rounded-full text-stone-400 hover:text-ink focus-visible:text-ink",
+                   aria: { label: "About #{label}", describedby: id }) do
+          tag.svg(viewBox: "0 0 20 20", fill: "currentColor", class: "size-4", "aria-hidden": true) do
+            tag.path("fill-rule": "evenodd", "clip-rule": "evenodd",
+                     d: "M10 18a8 8 0 1 0 0-16 8 8 0 0 0 0 16Zm.75-11.25a.75.75 0 1 1-1.5 0 .75.75 0 0 1 1.5 0ZM9 9.25a.75.75 0 0 1 .75-.75h.5a.75.75 0 0 1 .75.75v4.5h.25a.75.75 0 0 1 0 1.5h-2.5a.75.75 0 0 1 0-1.5H9.5V10h-.25A.75.75 0 0 1 9 9.25Z")
+          end
+        end,
+        tag.span(text, id:, role: "tooltip", class: "tip-bubble", data: { tooltip_target: "tip" })
+      ])
+    end
+  end
+
   def money(cents) = number_to_currency(cents.to_i / 100.0, unit: "$", precision: 2)
 
   # Quantities for people: 1.25 kg, 340 g, 4.5 g, 2.9 blocks, "–" for zero.

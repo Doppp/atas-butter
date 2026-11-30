@@ -71,3 +71,12 @@
 
 @utility empty { @apply flex flex-col items-center justify-center gap-2 px-6 py-14 text-center text-sm text-muted; }
 @utility kbd { @apply rounded border border-line bg-stone-50 px-1.5 py-0.5 font-mono text-[11px] text-muted; }
+
+/* Info tooltips (ApplicationHelper#info_tip): shown on hover or keyboard focus. */
+@utility tip-bubble {
+  @apply pointer-events-none invisible absolute left-0 top-full z-30 mt-2 w-64 max-w-[calc(100vw-2rem)] rounded-lg bg-ink px-3 py-2
+         text-left text-xs font-normal normal-case leading-snug tracking-normal text-white opacity-0 shadow-lg transition duration-150;
+}
+.tip:hover .tip-bubble, .tip:focus-within .tip-bubble { @apply visible opacity-100; }
+.tip.tip-dismissed .tip-bubble { @apply invisible opacity-0; }
+.tip-bubble.tip-right { @apply left-auto right-0; }

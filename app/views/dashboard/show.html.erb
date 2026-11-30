@@ -6,17 +6,26 @@
 <section class="mb-6 grid grid-cols-2 gap-4 sm:grid-cols-3 xl:grid-cols-6">
   <% max_slot = @slot_usage.max_by { |_, used, cap| cap.zero? ? 0 : used / cap } %>
   <% tiles = [
-       [ "Orders this week", @orders_this_week, "live orders for #{day(@friday, '%-d %b')}" ],
-       [ "Revenue this week", money(@revenue_this_week), "paid only" ],
-       [ "Fullest slot", max_slot ? "#{(100 * max_slot[1] / [ max_slot[2], 1 ].max).round}%" : "–", max_slot ? "#{max_slot[0]} · #{max_slot[1].round(1).to_s.sub(/\.0\z/, '')}/#{max_slot[2]}" : "no bookings" ],
-       [ "Pending approvals", @pending, "agent proposals" ],
+       [ "Orders this week", @orders_this_week, "live orders for #{day(@friday, '%-d %b')}",
+         "Orders for this week's run (delivering #{day(@friday, '%a %-d %b')}) from every channel. Paid and awaiting-payment orders count; cancelled, expired and refunded ones don't." ],
+       [ "Revenue this week", money(@revenue_this_week), "paid only",
+         "Money from paid orders for this week's run, after promo discounts and including delivery fees. Unpaid orders aren't counted until they're paid." ],
+       [ "Fullest slot", max_slot ? "#{(100 * max_slot[1] / [ max_slot[2], 1 ].max).round}%" : "–", max_slot ? "#{max_slot[0]} · #{max_slot[1].round(1).to_s.sub(/\.0\z/, '')}/#{max_slot[2]}" : "no bookings",
+         "This week's busiest delivery or pickup slot: butter booked ÷ what the slot can handle. Measured in slab-equivalents: a 50g slab counts 1, a 25g slab ½, and packs or boxes count what's inside. Over 100% means overbooked." ],
+       [ "Pending approvals", @pending, "agent proposals",
+         "Agent proposals waiting for a decision: production plans, customer messages and anomaly actions. Nothing changes and nothing is sent until someone approves." ],
        [ "Agent first try", @agent[:first_try_rate] ? "#{@agent[:first_try_rate]}%" : "–",
-         @agent[:total].positive? ? "#{@agent[:first_try]} of #{@agent[:total]} runs right without help" : "no runs yet" ],
+         @agent[:total].positive? ? "#{@agent[:first_try]} of #{@agent[:total]} runs right without help" : "no runs yet",
+         "How often the agent's first answer passes every rule, without a retry. This is how good the agent is on its own. When it's wrong, the rules catch it and it tries again." ],
        [ "Approved by people", @agent[:approval_rate] ? "#{@agent[:approval_rate]}%" : "–",
-         (@agent[:approved] + @agent[:rejected]).positive? ? "#{@agent[:approved]} approved · #{@agent[:rejected]} rejected" : "nothing decided yet" ]
+         (@agent[:approved] + @agent[:rejected]).positive? ? "#{@agent[:approved]} approved · #{@agent[:rejected]} rejected" : "nothing decided yet",
+         "Of the agent's proposals someone has decided on, the share that were approved. Passing the rules shows an answer is valid; this shows it was also useful. Pending and replaced proposals don't count." ]
      ] %>
-  <% tiles.each do |label, value, sub| %>
-    <div class="card px-5 py-4"><p class="stat-label"><%= label %></p><p class="stat-value"><%= value %></p><p class="mt-0.5 text-xs text-muted"><%= sub %></p></div>
+  <% tiles.each do |label, value, sub, tip| %>
+    <div class="card px-5 py-4">
+      <div class="flex items-center gap-1.5"><p class="stat-label"><%= label %></p><%= info_tip(tip, label:) %></div>
+      <p class="stat-value"><%= value %></p><p class="mt-0.5 text-xs text-muted"><%= sub %></p>
+    </div>
   <% end %>
 </section>
 

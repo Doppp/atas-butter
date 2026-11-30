@@ -17,6 +17,9 @@ class DashboardControllerTest < ActionDispatch::IntegrationTest
     assert_select ".stat-label", "Agent first try"
     assert_select ".stat-label", "Approved by people"
     assert_select ".stat-label", text: "Agent success", count: 0
+    assert_select "button[aria-label='About Agent first try'][aria-describedby='tip-agent-first-try']"
+    assert_select "[role=tooltip]#tip-agent-first-try", /first answer passes every rule/
+    assert_select "[role=tooltip]", 6
     assert_select "#revenue-title"
     assert_select "details summary", "Table view"
     assert_select "li[aria-label^='Kombu: 304']"

@@ -3,7 +3,7 @@
   <%= link_to failures_agent_runs_path, class: "btn-secondary" do %><%= icon :alert, class: "size-4" %> Needs attention<% end %>
 <% end %>
 
-<section class="mb-6 grid grid-cols-2 gap-4 lg:grid-cols-5">
+<section class="mb-6 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5">
   <% [ [ "Runs", @stats[:total] ], [ "Succeeded", @stats[:success_rate] ? "#{@stats[:success_rate]}%" : "–" ], [ "First try", @stats[:first_try_rate] ? "#{@stats[:first_try_rate]}%" : "–" ],
        [ "Fallbacks", @stats[:fallback] ], [ "Avg latency", @stats[:avg_latency_ms] ? "#{number_with_delimiter(@stats[:avg_latency_ms])} ms" : "–" ] ].each do |label, v| %>
     <div class="card px-5 py-4"><p class="stat-label"><%= label %></p><p class="stat-value"><%= v %></p></div>

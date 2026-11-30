@@ -3,7 +3,7 @@
   <%= link_to approvals_path, class: "btn-primary" do %>Review <%= pluralize(@pending, "approval") %><% end %>
 <% end %>
 
-<section class="mb-6 grid grid-cols-2 gap-4 lg:grid-cols-5">
+<section class="mb-6 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5">
   <% max_slot = @slot_usage.max_by { |_, used, cap| cap.zero? ? 0 : used / cap } %>
   <% tiles = [
        [ "Orders this week", @orders_this_week, "live orders for #{day(@friday, '%-d %b')}" ],

@@ -7,10 +7,10 @@ shared: &shared
   stages:
     # Saturday night, so the dairy order (Sunday, for Monday's fermentation) uses final numbers.
     order_cutoff: { offset_days: -6, time: "23:59", label: "Order cut-off" }   # Saturday night
-    ferment:      { offset_days: -4, label: "Culture cream (fermentation starts)" }  # Monday
-    churn:        { offset_days: -2, label: "Churn into raw butter" }               # Wednesday
-    flavour:      { offset_days: -1, label: "Flavour, shape & pack" }               # Thursday
-    deliver:      { offset_days: 0,  label: "Deliveries & pickups" }                # Friday
+    ferment:      { offset_days: -4, label: "Ferment cream" }        # Monday
+    churn:        { offset_days: -2, label: "Churn butter" }                       # Wednesday
+    flavour:      { offset_days: -1, label: "Flavour & pack" }                     # Thursday
+    deliver:      { offset_days: 0,  label: "Deliver & pickup" }                    # Friday
   raw_butter_per_churn_g: 1800      # demo value; the calculator typed raw butter in per batch
   max_churns_per_week: 10           # demo value
   cream_to_butter_yield: 0.45       # g butter per g cream

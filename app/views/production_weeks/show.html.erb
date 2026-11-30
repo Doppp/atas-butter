@@ -54,7 +54,7 @@
 
   <%= render "timeline", plan: @plan %>
 
-  <section class="mb-6 grid grid-cols-2 gap-4 lg:grid-cols-5">
+  <section class="mb-6 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5">
     <% t = @plan["totals"] %>
     <% [ [ "Orders", @plan.dig("orders", "count") ], [ "Slabs", t["slabs"] ], [ "Butter needed", grams(t["butter_g"]) ],
          [ "Churns", "#{t['churns']} / #{Production::Settings.current.max_churns_per_week}" ], [ "Cream", grams(@plan["batches"].sum { |b| b["cream_g"] }) ] ].each do |label, value| %>

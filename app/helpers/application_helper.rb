@@ -21,7 +21,7 @@ module ApplicationHelper
       items = section[:items].filter_map do |item|
         helper = :"#{item[:route]}_path"
         next unless respond_to?(helper)
-        item.merge(path: public_send(helper), count: (item[:count]&.call if defined?(Proposal)))
+        item.merge(path: public_send(helper), count: item[:count]&.call)
       end
       section.merge(items:)
     end.reject { |s| s[:items].empty? }
@@ -95,5 +95,19 @@ module ApplicationHelper
 
   def toast_stream(message, type: :notice)
     turbo_stream.append("toasts", partial: "shared/toast", locals: { type:, message: })
+  end
+
+  def run_subject_label(run)
+    case run.subject
+    when ProductionWeek then "Week of #{run.subject.delivery_date.strftime('%-d %b')}"
+    when Order then "#{run.subject.number} · #{run.input.dig('options', 'kind').to_s.humanize}"
+    else "–"
+    end
+  end
+
+  def pretty_json(raw)
+    JSON.pretty_generate(JSON.parse(raw))
+  rescue JSON::ParserError, TypeError
+    raw
   end
 end

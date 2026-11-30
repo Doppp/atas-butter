@@ -1,0 +1,19 @@
+<% m = @message %>
+<%= page_header m.subject.presence || "Customer message", "#{m.kind.humanize} · #{m.direction == 'inbound' ? 'from' : 'to'} #{m.order.customer.name} · #{m.order.number}" do %>
+  <%= link_to "Messages", messages_path, class: "btn-secondary" %>
+<% end %>
+<div class="grid gap-6 lg:grid-cols-3">
+  <section class="card lg:col-span-2">
+    <div class="card-header"><h2><%= m.direction == "inbound" ? "Received" : "Email" %></h2><%= status_badge m.status %></div>
+    <% if m.in_reply_to %><blockquote class="mx-5 mt-4 border-l-2 border-line pl-3 text-sm text-muted">“<%= m.in_reply_to.body %>”</blockquote><% end %>
+    <div class="whitespace-pre-line px-5 py-4 text-sm leading-relaxed"><%= m.body %></div>
+  </section>
+  <section class="card card-body space-y-2 text-sm">
+    <h2>Details</h2>
+    <p>Order <%= link_to m.order.number, order_path(m.order), class: "text-accent-700 hover:underline" %> · <%= status_badge m.order.status %></p>
+    <p class="text-muted"><%= m.order.customer.email %></p>
+    <% if @proposal %><p>Proposal: <%= status_badge @proposal.status %> · <%= link_to "run log", agent_run_path(@proposal.agent_run), class: "text-accent-700 hover:underline" %></p><% end %>
+    <% if @proposal&.rejection_reason %><p class="text-xs text-muted">Rejected: <%= @proposal.rejection_reason %></p><% end %>
+    <% if m.sent_at %><p class="text-xs text-muted">Moved to outbox <%= l(m.sent_at, format: "%-d %b %H:%M") %></p><% end %>
+  </section>
+</div>

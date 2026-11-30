@@ -1,0 +1,35 @@
+<%= turbo_stream_from "agent_runs" %>
+<%= page_header "Agent Runs", "Every run is logged: inputs, each attempt's output, rule checks, latency, retries and errors." do %>
+  <%= link_to failures_agent_runs_path, class: "btn-secondary" do %><%= icon :alert, class: "size-4" %> Needs attention<% end %>
+<% end %>
+
+<section class="mb-6 grid grid-cols-2 gap-4 lg:grid-cols-5">
+  <% [ [ "Runs", @stats[:total] ], [ "Succeeded", @stats[:success_rate] ? "#{@stats[:success_rate]}%" : "–" ], [ "First try", @stats[:first_try_rate] ? "#{@stats[:first_try_rate]}%" : "–" ],
+       [ "Fallbacks", @stats[:fallback] ], [ "Avg latency", @stats[:avg_latency_ms] ? "#{number_with_delimiter(@stats[:avg_latency_ms])} ms" : "–" ] ].each do |label, v| %>
+    <div class="card px-5 py-4"><p class="stat-label"><%= label %></p><p class="stat-value"><%= v %></p></div>
+  <% end %>
+</section>
+
+<nav class="mb-4 flex flex-wrap gap-2" aria-label="Filter runs">
+  <% [ [ "All", {} ], [ "Production plan", { task: "production_plan" } ], [ "Messages", { task: "customer_message" } ], [ "Anomaly scans", { task: "anomaly_scan" } ],
+       [ "Fallbacks", { status: "fallback" } ], [ "Failed", { status: "failed" } ] ].each do |label, q| %>
+    <% active = q.all? { |k, v| params[k] == v } && (q.any? || (params[:task].blank? && params[:status].blank?)) %>
+    <%= link_to label, agent_runs_path(q), class: active ? "btn-primary btn-sm" : "btn-secondary btn-sm", data: { turbo_frame: "runs", turbo_action: "advance" } %>
+  <% end %>
+</nav>
+
+<%= turbo_frame_tag "runs", data: { turbo_action: "advance" } do %>
+  <div class="card overflow-hidden">
+    <% if @page.records.empty? %>
+      <div class="empty"><%= icon :bolt, class: "size-6 text-stone-300" %>No runs yet. Start one from the Production Plan, Messages or Anomalies page.</div>
+    <% else %>
+      <div class="overflow-x-auto">
+        <table>
+          <thead class="bg-stone-50/70"><tr><th class="th">Run</th><th class="th">Subject</th><th class="th">Status</th><th class="th">Attempts</th><th class="th num">Latency</th></tr></thead>
+          <tbody><% @page.records.each do |run| %><%= render "agent_runs/row", run: %><% end %></tbody>
+        </table>
+      </div>
+    <% end %>
+    <%= render "shared/pagination", page: @page %>
+  </div>
+<% end %>

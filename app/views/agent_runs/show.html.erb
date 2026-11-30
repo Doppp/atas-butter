@@ -1,0 +1,63 @@
+<%= turbo_stream_from @run %>
+<%= page_header "#{@run.task_label} · run ##{@run.id}", "#{@run.provider} provider · #{run_subject_label(@run)} · #{l(@run.created_at, format: '%-d %b %Y, %H:%M:%S')}" %>
+
+<div class="mb-6"><%= render "agent_runs/status_card", run: @run %></div>
+
+<div class="grid gap-6 lg:grid-cols-3">
+  <div class="space-y-6 lg:col-span-2">
+    <section class="card">
+      <div class="card-header"><h2>Attempts</h2><span class="text-xs text-muted">Each answer is parsed, then checked against the rules</span></div>
+      <% if @run.attempts.empty? %><p class="px-5 py-4 text-sm text-muted">No attempts yet.</p><% end %>
+      <ol class="divide-y divide-line">
+        <% @run.attempts.each do |a| %>
+          <% ok = a["errors"].blank? && a["provider_error"].blank? %>
+          <li class="px-5 py-4">
+            <div class="flex flex-wrap items-center gap-2 text-sm">
+              <span class="font-medium">Attempt <%= a["n"] %></span>
+              <span class="<%= ok ? 'badge-green' : 'badge-red' %>"><%= ok ? "Passed rules" : (a["provider_error"] ? "Provider error" : "Rejected by rules") %></span>
+              <% if a["fault"] %><span class="badge-violet" title="Deliberately injected by the mock provider">Injected fault: <%= a["fault"].humanize.downcase %></span><% end %>
+              <span class="ml-auto text-xs text-muted"><%= number_with_delimiter(a["latency_ms"]) %> ms</span>
+            </div>
+            <% if a["provider_error"] %><p class="mt-2 text-sm text-red-700"><%= a["provider_error"] %>. Retried with backoff.</p><% end %>
+            <% if a["errors"].present? %>
+              <ul class="mt-2 list-disc space-y-0.5 pl-5 text-sm text-red-700"><% a["errors"].each do |e| %><li><%= e %></li><% end %></ul>
+              <p class="mt-1 text-xs text-muted">These errors were sent back to the model on the next attempt.</p>
+            <% end %>
+            <% if a["raw"] %>
+              <details class="mt-2"><summary class="cursor-pointer text-xs text-muted hover:text-ink">Raw output</summary>
+                <pre class="mt-2 max-h-72 overflow-auto rounded-lg bg-stone-900 p-3 text-[11px] leading-relaxed text-stone-100"><%= pretty_json(a["raw"]) %></pre></details>
+            <% end %>
+          </li>
+        <% end %>
+      </ol>
+    </section>
+
+    <% if @run.notes.any? %>
+      <section class="card">
+        <div class="card-header"><h2>Rule notes</h2></div>
+        <ul class="divide-y divide-line text-sm"><% @run.notes.each do |n| %><li class="px-5 py-2.5"><%= n %></li><% end %></ul>
+      </section>
+    <% end %>
+  </div>
+
+  <div class="space-y-6">
+    <section class="card">
+      <div class="card-header"><h2>Proposals</h2></div>
+      <% if @run.proposals.empty? %><p class="px-5 py-4 text-sm text-muted">None.</p><% end %>
+      <ul class="divide-y divide-line">
+        <% @run.proposals.each do |p| %>
+          <li class="px-5 py-3 text-sm"><div class="flex justify-between gap-2"><span><%= p.summary %></span><%= status_badge p.status %></div>
+            <% if p.rejection_reason %><p class="mt-1 text-xs text-muted">Reason: <%= p.rejection_reason %></p><% end %></li>
+        <% end %>
+      </ul>
+    </section>
+    <section class="card">
+      <div class="card-header"><h2>Prompt</h2></div>
+      <pre class="max-h-80 overflow-auto whitespace-pre-wrap px-5 py-4 text-xs leading-relaxed text-stone-700"><%= @run.prompt %></pre>
+    </section>
+    <section class="card">
+      <details><summary class="card-header cursor-pointer"><h2>Context sent</h2><span class="text-xs text-muted">JSON</span></summary>
+        <pre class="max-h-96 overflow-auto px-5 py-4 text-[11px] leading-relaxed text-stone-700"><%= JSON.pretty_generate(@run.input["context"]) %></pre></details>
+    </section>
+  </div>
+</div>

@@ -1,0 +1,8 @@
+<% a = proposal.subject %>
+<div class="flex flex-wrap items-center gap-2"><%= status_badge a.severity %><span class="badge-neutral"><%= a.kind.humanize %></span>
+  <span class="text-xs text-muted">Found by <%= a.detected_by == "agent" ? "the agent, confirmed by rules" : "the rules (the agent missed it)" %></span></div>
+<p class="mt-2"><%= a.summary %></p>
+<% if a.details["agent_reason"].present? %><p class="mt-1 text-xs text-muted">Agent: “<%= a.details["agent_reason"] %>”</p><% end %>
+<p class="mt-2 text-xs">Proposed action: <span class="font-medium"><%= { "cancel_order" => "cancel #{a.order_numbers.last}", "expire_order" => "expire #{a.order_numbers.first}",
+  "draft_payment_chaser" => "draft a payment chaser for #{a.order_numbers.first}", "review" => "acknowledge and handle manually" }[proposal.payload["action"]] %></span>
+  · Orders: <%= safe_join(a.order_numbers.first(6).map { |n| (o = Order.find_by(number: n)) ? link_to(n, order_path(o), class: "text-accent-700 hover:underline") : n }, ", ") %><%= "…" if a.order_numbers.size > 6 %></p>

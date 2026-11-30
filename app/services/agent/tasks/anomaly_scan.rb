@@ -9,6 +9,8 @@ module Agent
     # Each confirmed problem becomes an Anomaly with a proposed action.
     class AnomalyScan < Base
       ACTIONS = %w[cancel_order expire_order draft_payment_chaser review].freeze
+      ACTION_LABELS = { "cancel_order" => "Cancel duplicate", "expire_order" => "Expire unpaid order",
+                        "draft_payment_chaser" => "Chase payment", "review" => "Acknowledge" }.freeze
 
       def week = subject
       def friday = week.delivery_date
@@ -79,7 +81,7 @@ module Agent
           anomaly.update!(kind: d.kind, severity: d.severity, subject: d.subject, delivery_date: friday, summary: d.summary,
                           detected_by: source, details: { "order_numbers" => d.order_numbers, "agent_reason" => reason })
           Proposal.create!(agent_run: run, kind: "anomaly_action", subject: anomaly, from_fallback:,
-                           summary: "#{d.action.humanize}: #{d.summary}",
+                           summary: "#{ACTION_LABELS.fetch(d.action)} · #{d.kind.humanize.downcase} (#{d.order_numbers.first(2).join(', ')}#{'…' if d.order_numbers.size > 2})",
                            payload: { "action" => d.action, "order_numbers" => d.order_numbers, "kind" => d.kind, "detected_by" => source })
         end
       end

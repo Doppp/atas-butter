@@ -10,6 +10,25 @@ Rails.application.routes.draw do
       post :cancel
     end
   end
+  resources :approvals, only: :index
+  resources :proposals, only: [] do
+    member do
+      post :approve
+      post :reject
+    end
+  end
+  resources :agent_runs, only: %i[index show create] do
+    collection { get :failures }
+  end
+  resources :messages, only: %i[index show] do
+    collection do
+      post :draft_reminders
+      post :chase_payments
+    end
+  end
+  resources :anomalies, only: :index do
+    member { post :resolve }
+  end
   resources :delivery_slots, only: %i[index create edit update]
   resources :imports, only: %i[index show create] do
     collection do

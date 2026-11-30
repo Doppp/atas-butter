@@ -1,0 +1,28 @@
+<%= turbo_stream_from "approvals" %>
+<%= page_header "Approvals", "Anything that changes production or reaches a customer waits here. The rules have already checked it." %>
+<p class="-mt-5 mb-6 text-xs text-muted"><span class="kbd">j</span> <span class="kbd">k</span> move · <span class="kbd">a</span> approve · <span class="kbd">r</span> reject with a reason</p>
+
+<div data-controller="queue">
+  <div id="proposals" class="space-y-4">
+    <% @proposals.each do |proposal| %>
+      <%= render "approvals/proposal", proposal: %>
+    <% end %>
+  </div>
+  <% if @proposals.empty? %>
+    <div class="card empty"><%= icon :check, class: "size-6 text-emerald-500" %>Nothing waiting for approval.</div>
+  <% end %>
+</div>
+
+<% if @recent.any? %>
+  <section class="mt-10">
+    <h2 class="mb-3 text-sm text-muted">Recently decided</h2>
+    <div class="card divide-y divide-line">
+      <% @recent.each do |p| %>
+        <div class="flex items-start justify-between gap-4 px-5 py-3 text-sm">
+          <div><p><%= p.summary %></p><% if p.rejection_reason %><p class="mt-0.5 text-xs text-muted">Reason: <%= p.rejection_reason %></p><% end %></div>
+          <div class="shrink-0 text-right"><%= status_badge p.status %><p class="mt-1 text-xs text-muted"><%= p.decided_by %> · <%= time_ago_in_words(p.decided_at) %> ago</p></div>
+        </div>
+      <% end %>
+    </div>
+  </section>
+<% end %>

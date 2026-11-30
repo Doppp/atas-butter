@@ -21,6 +21,13 @@
     </div>
     <div class="flex items-center gap-2">
       <% if @week.draft? %>
+        <% pending = @week.persisted? && Proposal.pending.find_by(kind: "production_plan", subject: @week) %>
+        <% if pending %>
+          <%= link_to "Review agent proposal", approvals_path(anchor: dom_id(pending)), class: "btn-secondary", data: { turbo_frame: "_top" } %>
+        <% else %>
+          <%= button_to "Draft with agent", agent_runs_path(task: "production_plan", week: friday.iso8601), class: "btn-secondary",
+                form: { data: { turbo_frame: "_top" } }, disabled: @plan.dig("orders", "count").zero?, title: "The agent proposes buffers; the rules check them; you approve" %>
+        <% end %>
         <%= button_to "Approve plan", approve_production_week_path(friday.iso8601), class: "btn-primary", form: { data: { turbo_frame: "_top" } },
               data: { shortcut: "a" }, title: "Approve (a)", disabled: @plan.dig("orders", "count").zero? %>
       <% elsif @week.status == "approved" %>
@@ -28,6 +35,11 @@
       <% end %>
     </div>
   </header>
+
+  <div id="agent_panel" class="mb-6 empty:hidden"></div>
+  <% if @week.buffer.present? %>
+    <p class="mb-6 rounded-lg bg-accent-50 px-4 py-2.5 text-sm text-accent-800">Includes an approved buffer: <%= @week.buffer.map { |k, v| "+#{v} #{k}" }.join(", ") %>.</p>
+  <% end %>
 
   <% if @plan["warnings"].any? %>
     <section class="mb-6 card border-accent-200" aria-labelledby="warnings-title">

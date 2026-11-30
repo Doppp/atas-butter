@@ -1,0 +1,13 @@
+<tr id="<%= dom_id(run, :row) %>" class="tr hover:bg-stone-50/60">
+  <td class="td"><%= link_to run.task_label, agent_run_path(run), class: "font-medium hover:text-accent-700" %><p class="text-xs text-muted">#<%= run.id %> · <%= l(run.created_at, format: "%-d %b %H:%M") %></p></td>
+  <td class="td text-muted"><%= run_subject_label(run) %></td>
+  <td class="td"><%= status_badge run.status %></td>
+  <td class="td">
+    <div class="flex flex-wrap gap-1">
+      <% run.attempts.each do |a| %>
+        <span class="<%= a['errors'].blank? && a['provider_error'].blank? ? 'badge-green' : 'badge-red' %>" title="<%= (Array(a['errors']) + [ a['provider_error'] ]).compact.join('; ') %>"><%= a["n"] %><%= " · #{a['fault'].humanize.downcase}" if a["fault"] %></span>
+      <% end %>
+    </div>
+  </td>
+  <td class="td num text-muted"><%= run.latency_ms ? "#{number_with_delimiter(run.latency_ms)} ms" : "–" %></td>
+</tr>

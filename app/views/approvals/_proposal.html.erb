@@ -1,0 +1,38 @@
+<% run = proposal.agent_run %>
+<article id="<%= dom_id(proposal) %>" tabindex="0" data-queue-target="item" data-pending="<%= proposal.pending? %>"
+         class="card outline-none transition focus:ring-2 focus:ring-accent-300 <%= 'opacity-70' unless proposal.pending? %>"
+         aria-label="<%= proposal.summary %>">
+  <header class="card-header">
+    <div class="min-w-0">
+      <div class="flex flex-wrap items-center gap-2">
+        <span class="badge-neutral"><%= { "production_plan" => "Production plan", "message" => "Customer message", "anomaly_action" => "Anomaly action" }[proposal.kind] %></span>
+        <% if proposal.from_fallback %><span class="badge-accent" title="The agent failed every attempt; this came from the rules alone">Rules fallback</span><% end %>
+        <% if run.retried? %><span class="badge-blue" title="<%= run.injected_faults.join(', ') %>">Passed on attempt <%= run.attempts.size %></span><% end %>
+        <% unless proposal.pending? %><%= status_badge proposal.status %><% end %>
+      </div>
+      <h3 class="mt-1.5 text-sm font-semibold"><%= proposal.summary %></h3>
+    </div>
+    <%= link_to "Run log", agent_run_path(run), class: "shrink-0 text-xs text-muted hover:text-ink" %>
+  </header>
+
+  <div class="px-5 py-4 text-sm">
+    <%= render "approvals/preview_#{proposal.kind}", proposal: %>
+  </div>
+
+  <% if proposal.pending? %>
+    <footer class="flex flex-wrap items-start gap-2 border-t border-line px-5 py-3">
+      <%= button_to "Approve", approve_proposal_path(proposal), class: "btn-primary btn-sm", data: { queue_approve: true } %>
+      <details class="group">
+        <summary class="btn-secondary btn-sm cursor-pointer list-none">Reject…</summary>
+        <%= form_with url: reject_proposal_path(proposal), class: "mt-2 flex gap-2" do |f| %>
+          <%= f.text_field :reason, class: "input w-80", placeholder: "Why? (logged, and used for evals)", required: true, aria: { label: "Reason for rejecting" } %>
+          <%= f.submit "Reject", class: "btn-danger btn-sm" %>
+        <% end %>
+      </details>
+    </footer>
+  <% elsif proposal.rejection_reason %>
+    <footer class="border-t border-line px-5 py-3 text-xs text-muted">Rejected by <%= proposal.decided_by %>: <%= proposal.rejection_reason %></footer>
+  <% else %>
+    <footer class="border-t border-line px-5 py-3 text-xs text-muted"><%= proposal.status.humanize %> by <%= proposal.decided_by || "system" %></footer>
+  <% end %>
+</article>

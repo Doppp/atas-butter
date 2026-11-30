@@ -1,0 +1,37 @@
+<%= page_header "Anomalies", "The agent reviews each week's orders. Rules confirm every finding and add anything it missed." do %>
+  <%= button_to "Scan week of #{day(@week, '%-d %b')}", agent_runs_path(task: "anomaly_scan", week: @week.iso8601), class: "btn-primary", data: { shortcut: "s" }, title: "Scan (s)" %>
+<% end %>
+
+<div id="agent_panel" class="mb-6"></div>
+
+<nav class="mb-4 flex gap-2" aria-label="Anomaly status">
+  <% Anomaly::STATUSES.each do |s| %>
+    <%= link_to anomalies_path(status: s), class: s == @status ? "btn-primary btn-sm" : "btn-secondary btn-sm" do %><%= s.capitalize %> <span class="tabular-nums opacity-70"><%= @counts[s].to_i %></span><% end %>
+  <% end %>
+</nav>
+
+<div class="card overflow-hidden">
+  <% if @anomalies.empty? %>
+    <div class="empty"><%= icon :flag, class: "size-6 text-stone-300" %>No <%= @status %> anomalies.</div>
+  <% else %>
+    <ul class="divide-y divide-line">
+      <% @anomalies.each do |a| %>
+        <li class="flex items-start gap-4 px-5 py-4">
+          <%= status_badge a.severity %>
+          <div class="min-w-0 flex-1">
+            <p class="text-sm font-medium"><%= a.kind.humanize %> <span class="font-normal text-muted">· week of <%= day(a.delivery_date, "%-d %b") %></span></p>
+            <p class="mt-0.5 text-sm"><%= a.summary %></p>
+            <p class="mt-1 text-xs text-muted">Found by <%= a.detected_by == "agent" ? "the agent (confirmed by rules)" : "the rules" %><%= " · acknowledged by #{a.details['acknowledged_by']}" if a.details["acknowledged_by"] %><%= " · #{a.details['resolution']}" if a.details["resolution"] %></p>
+          </div>
+          <div class="shrink-0">
+            <% if (p = @pending[a.id]) %>
+              <%= link_to "Review action", approvals_path(anchor: dom_id(p)), class: "btn-secondary btn-sm" %>
+            <% elsif a.status == "open" %>
+              <%= button_to "Mark resolved", resolve_anomaly_path(a), class: "btn-ghost btn-sm" %>
+            <% end %>
+          </div>
+        </li>
+      <% end %>
+    </ul>
+  <% end %>
+</div>

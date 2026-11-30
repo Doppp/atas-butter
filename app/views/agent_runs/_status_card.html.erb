@@ -1,0 +1,21 @@
+<div id="<%= dom_id(run, :status) %>" class="card px-5 py-4" aria-live="polite">
+  <div class="flex items-center justify-between gap-3">
+    <div class="flex items-center gap-2.5">
+      <% if %w[queued running].include?(run.status) %>
+        <span class="size-2.5 animate-pulse rounded-full bg-accent-500" aria-hidden="true"></span>
+      <% end %>
+      <p class="text-sm font-medium"><%= run.task_label %></p>
+      <%= status_badge run.status %>
+    </div>
+    <%= link_to "Run log →", agent_run_path(run), class: "text-xs text-muted hover:text-ink", data: { turbo_frame: "_top" } %>
+  </div>
+  <p class="mt-1.5 text-xs text-muted">
+    <% if run.status == "queued" %>Waiting for a worker…
+    <% elsif run.status == "running" %>Attempt <%= [ run.attempts.size + 1, Agent.config[:max_attempts] ].min %> of <%= Agent.config[:max_attempts] %>: asking the model, then checking its answer against the rules…
+    <% elsif run.status == "failed" %><%= run.error %>
+    <% else %>
+      <%= pluralize(run.attempts.size, "attempt") %> · <%= number_with_delimiter(run.latency_ms) %> ms<%= " · caught: #{run.injected_faults.map(&:humanize).join(', ')}" if run.injected_faults.any? %>
+      · <% if run.proposals.any? %><%= link_to "#{pluralize(run.proposals.count, 'proposal')} to review", approvals_path, class: "text-accent-700 hover:underline", data: { turbo_frame: "_top" } %><% else %>nothing new to review<% end %>
+    <% end %>
+  </p>
+</div>

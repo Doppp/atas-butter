@@ -26,10 +26,4 @@ module Agent
       raise NotImplementedError
     end
   end
-
-  def self.config
-    @config ||= Rails.application.config_for(:agent).deep_symbolize_keys
-  end
-
-  def self.reset_config! = @config = nil
 end

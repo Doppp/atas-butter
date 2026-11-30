@@ -1,0 +1,32 @@
+<%= page_header "Needs attention", "Fallbacks, failures, runs that needed retries, and proposals people rejected." do %>
+  <%= link_to "All runs", agent_runs_path, class: "btn-secondary" %>
+<% end %>
+
+<section class="card mb-6">
+  <div class="card-header"><h2>Fallbacks &amp; failures</h2><span class="text-xs text-muted">The agent never produced a valid answer</span></div>
+  <% if @runs.empty? %><div class="empty"><%= icon :check, class: "size-6 text-emerald-500" %>None.</div><% else %>
+    <table><thead><tr><th class="th">Run</th><th class="th">Subject</th><th class="th">Status</th><th class="th">Attempts</th><th class="th num">Latency</th></tr></thead>
+      <tbody><% @runs.each do |run| %><%= render "agent_runs/row", run: %><% end %></tbody></table>
+  <% end %>
+</section>
+
+<section class="card mb-6">
+  <div class="card-header"><h2>Caught by the rules, then fixed on retry</h2><span class="text-xs text-muted">Recent</span></div>
+  <% if @retried.empty? %><p class="px-5 py-4 text-sm text-muted">None yet.</p><% else %>
+    <table><tbody><% @retried.each do |run| %><%= render "agent_runs/row", run: %><% end %></tbody></table>
+  <% end %>
+</section>
+
+<section class="card">
+  <div class="card-header"><h2>Rejected by people</h2></div>
+  <% if @rejected.empty? %><p class="px-5 py-4 text-sm text-muted">None.</p><% else %>
+    <ul class="divide-y divide-line">
+      <% @rejected.each do |p| %>
+        <li class="flex items-start justify-between gap-4 px-5 py-3 text-sm">
+          <div><p><%= p.summary %></p><p class="mt-0.5 text-xs text-muted">“<%= p.rejection_reason %>” · <%= p.decided_by %>, <%= time_ago_in_words(p.decided_at) %> ago</p></div>
+          <%= link_to "Run log", agent_run_path(p.agent_run), class: "shrink-0 text-xs text-muted hover:text-ink" %>
+        </li>
+      <% end %>
+    </ul>
+  <% end %>
+</section>

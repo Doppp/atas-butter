@@ -16,8 +16,8 @@
         <%= link_to item[:path], class: [ "nav-link", ("nav-link-active" if nav_active?(item)) ], aria: { current: (nav_active?(item) ? "page" : nil) } do %>
           <%= icon item[:icon], class: "size-4 shrink-0" %>
           <span class="flex-1"><%= item[:label] %></span>
-          <% if item[:count].to_i.positive? %>
-            <span class="rounded-full bg-accent-100 px-1.5 text-[11px] font-semibold tabular-nums text-accent-800"><%= item[:count] %></span>
+          <% if item.key?(:count) && item[:route] == :approvals %>
+            <%= render "layouts/nav_count", count: item[:count] %>
           <% end %>
         <% end %>
       <% end %>

@@ -1,0 +1,7 @@
+Order Number,Created At,Financial Status,First Name,Last Name,Email,Contact Number,Postal Code,Delivery Date,Order Items,Order Quantities,Discount Code,Delivery Fee,Subtotal Price,Total Discounts,Final Price
+AT-5001,2026-12-01 10:15,paid,Demo,One,demo.one@example.com,+65 0000 0001,018956,"2026-12-11,14:00-19:00,localDelivery,Atas Butter","Kombu Butter - 50g, Yuzu Butter - 25g","3, 2",,15.00,42.00,0.00,57.00
+AT-5002,2026-12-02 21:40,pending,Demo,Two,demo.two@example.com,+65 0000 0002,238823,"2026-12-11,13:00-18:00,storePickup,Atas Butter","Atas Butter Box - Kombu / Smoked / Yuzu, Taster Pack","1, 1",ONEYEAR,0.00,85.00,8.50,76.50
+AT-5003,2026-12-03 08:05,paid,Demo,Three,demo.three@example.com,+65 0000 0003,460123,"2026-12-11,14:00-19:00,localDelivery,Atas Butter","Party Pack, Cultured Buttermilk","2, 1",,0.00,130.00,0.00,130.00
+AT-5004,2026-12-03 09:00,voided,Demo,Four,demo.four@example.com,,520111,"2026-12-11,14:00-19:00,localDelivery,Atas Butter",Mala Butter - 50g,6,,15.00,60.00,0.00,75.00
+AT-5005,2026-12-03 09:30,paid,Demo,Five,demo.five@example.com,,520112,"2026-12-11,14:00-19:00,localDelivery,Atas Butter",Truffle Butter - 50g,2,,15.00,20.00,0.00,35.00
+AT-5006,2026-12-03 10:00,paid,Demo,Six,demo.six@example.com,,520113,"2026-12-11,14:00-19:00,localDelivery,Atas Butter",Atas Butter Box - Kombu / Smoked,1,,15.00,50.00,0.00,65.00

@@ -1,0 +1,194 @@
+# Product catalog and recipes: the inputs of the original "Butter Calculator".
+#
+# Recipes come straight from the calculator's formulas (docs/original-system.md §7a):
+#   butter_ratio      fraction of a slab's weight that is plain cultured butter
+#                     (Kombu 100/135, Yuzu 100/110, Gula Melaka 125/175, others 1)
+#   per_100g_butter   ingredient amount per 100 g of plain butter in that flavour
+#   base              which churn batch the flavour comes from (salted / unsalted)
+#
+# Supplier names, prices and pack sizes are fictional demo values.
+
+suppliers:
+  - key: island_dairy
+    name: Island Dairy Co. (demo)
+    lead_time_days: 2
+    order_cutoff: "16:00"
+    min_order_cents: 0
+  - key: pantry_wholesale
+    name: Pantry Wholesale (demo)
+    lead_time_days: 1
+    order_cutoff: "16:00"
+    min_order_cents: 0
+  - key: coastal_salt
+    name: Coastal Salt Co. (demo)
+    lead_time_days: 2
+    order_cutoff: "16:00"
+    min_order_cents: 15000      # the calculator noted a $150 MOQ on the flakes supplier
+  - key: japan_pantry
+    name: Japan Pantry Imports (demo)
+    lead_time_days: 3
+    order_cutoff: "12:00"
+    min_order_cents: 0
+  - key: spice_house
+    name: Sichuan Spice House (demo)
+    lead_time_days: 2
+    order_cutoff: "16:00"
+    min_order_cents: 0
+
+# needed_at: the production stage the ingredient must be on hand for.
+ingredients:
+  - key: cream
+    name: Fresh cream (38% fat)
+    unit: g
+    supplier: island_dairy
+    needed_at: ferment
+    pack_size: 1000
+    pack_label: 1 L carton
+    pack_price_cents: 850
+  - key: culture
+    name: Mesophilic culture
+    unit: g
+    supplier: island_dairy
+    needed_at: ferment
+    pack_size: 50
+    pack_label: 50 g sachet
+    pack_price_cents: 1800
+  - key: fine_sea_salt
+    name: Fine sea salt
+    unit: g
+    supplier: pantry_wholesale
+    needed_at: flavour
+    pack_size: 1000
+    pack_label: 1 kg bag
+    pack_price_cents: 400
+  - key: sea_salt_flakes
+    name: Sea salt flakes
+    unit: g
+    supplier: coastal_salt
+    needed_at: flavour
+    pack_size: 250
+    pack_label: 250 g tub
+    pack_price_cents: 1600
+  - key: yuzu_paste
+    name: Yuzu paste
+    unit: g
+    supplier: japan_pantry
+    needed_at: flavour
+    pack_size: 500
+    pack_label: 500 g jar
+    pack_price_cents: 3200
+  - key: gula_melaka
+    name: Gula melaka
+    unit: block
+    supplier: pantry_wholesale
+    needed_at: flavour
+    pack_size: 10
+    pack_label: 10-block pack
+    pack_price_cents: 900
+  - key: kombu_paste
+    name: Kombu paste
+    unit: g
+    supplier: japan_pantry
+    needed_at: flavour
+    pack_size: 1000
+    pack_label: 1 kg tub
+    pack_price_cents: 4800
+  - key: mala_powder
+    name: Mala powder
+    unit: ml
+    supplier: spice_house
+    needed_at: flavour
+    pack_size: 500
+    pack_label: 500 ml tin
+    pack_price_cents: 1500
+  - key: mala_paste
+    name: Mala paste
+    unit: ml
+    supplier: spice_house
+    needed_at: flavour
+    pack_size: 250
+    pack_label: 250 ml jar
+    pack_price_cents: 1200
+
+flavours:
+  - code: US
+    name: Unsalted
+    base: unsalted
+    butter_ratio: "1"
+    ingredients: {}
+  - code: SA
+    name: Salted
+    base: salted
+    butter_ratio: "1"
+    ingredients: { fine_sea_salt: "0.5", sea_salt_flakes: "1" }
+  - code: SM
+    name: Smoked
+    base: salted
+    butter_ratio: "1"
+    ingredients: { fine_sea_salt: "0.5", sea_salt_flakes: "1" }
+  - code: GU
+    name: Gula Melaka
+    base: salted
+    butter_ratio: "125/175"
+    ingredients: { fine_sea_salt: "0.5", sea_salt_flakes: "1", gula_melaka: "0.8" }   # 1 block per 125 g butter
+  - code: YZ
+    name: Yuzu
+    base: salted
+    butter_ratio: "100/110"
+    ingredients: { fine_sea_salt: "0.5", yuzu_paste: "10" }
+  - code: KB
+    name: Kombu
+    base: unsalted
+    butter_ratio: "100/135"
+    ingredients: { kombu_paste: "35" }
+  - code: ML
+    name: Mala
+    base: unsalted
+    butter_ratio: "1"          # as in the calculator: mala is added on top of 50 g butter
+    ingredients: { mala_powder: "10", mala_paste: "2" }
+
+# kind: slab (produced from a recipe), pack/box (expands into slabs), extra/beverage (not churned)
+skus:
+  slab_sizes: { "50": 1000, "25": 600 }          # size in grams => price in cents
+  slab_titles:                                   # Shopify product titles
+    US: Unsalted Cultured Butter
+    SA: Salted Cultured Butter
+    SM: Smoked Cultured Butter
+    GU: Gula Melaka Butter
+    YZ: Yuzu Butter
+    KB: Kombu Butter
+    ML: Mala Butter
+  others:
+    - code: TP
+      name: Taster Pack
+      kind: pack
+      price_cents: 3500
+      components: { US-25: 1, SA-25: 1, SM-25: 1, GU-25: 1, YZ-25: 1, KB-25: 1, ML-25: 1 }
+    - code: PP
+      name: Party Pack
+      kind: pack
+      price_cents: 6000
+      components: { SA-50: 1, SM-50: 1, GU-50: 1, YZ-50: 1, KB-50: 1, ML-50: 1 }
+    - code: OF
+      name: Our Faves
+      kind: pack
+      price_cents: 2000
+      components: { KB-50: 1, SM-50: 1 }
+    - code: ABB
+      name: Atas Butter Box
+      kind: box
+      price_cents: 5000
+      box_size: 3                                # customer picks 3 x 50 g flavours
+      shopify_title_prefix: "Atas Butter Box - "
+    - code: BM
+      name: Cultured Buttermilk
+      kind: beverage
+      price_cents: 1000
+    - code: CR
+      name: Gluten-free Wafer Crackers
+      kind: extra
+      price_cents: 800
+    - code: BAG
+      name: Atas Butter Carrier Bag
+      kind: extra
+      price_cents: 200

@@ -3,7 +3,7 @@
   <%= button_to "Draft this week's reminders", draft_reminders_messages_path, class: "btn-primary" %>
 <% end %>
 
-<nav class="mb-4 flex gap-2" aria-label="Message folders">
+<nav class="mb-4 flex flex-wrap gap-2" aria-label="Message folders">
   <% { "outbox" => "Outbox", "drafts" => "Awaiting approval", "inbox" => "Customer messages", "rejected" => "Rejected" }.each do |tab, label| %>
     <%= link_to messages_path(tab:), class: tab == @tab ? "btn-primary btn-sm" : "btn-secondary btn-sm", data: { turbo_frame: "messages", turbo_action: "advance" } do %>
       <%= label %> <span class="tabular-nums opacity-70"><%= @counts[tab] %></span>

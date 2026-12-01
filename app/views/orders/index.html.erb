@@ -15,7 +15,7 @@
   </div>
   <div>
     <%= f.label :channel, "Channel", class: "label" %>
-    <%= f.select :channel, [ [ "All channels", "" ] ] + Order::CHANNELS.map { |c| [ c.humanize, c ] }, { selected: params[:channel] }, class: "input", data: { action: "autosubmit#submit" } %>
+    <%= f.select :channel, [ [ "All channels", "" ] ] + Order::CHANNELS.map { |c| [ channel_label(c), c ] }, { selected: params[:channel] }, class: "input", data: { action: "autosubmit#submit" } %>
   </div>
   <div>
     <%= f.label :week, "Delivery week", class: "label" %>
@@ -40,7 +40,7 @@
                 <td class="td"><p class="whitespace-nowrap"><%= o.customer.display_name %></p><p class="hidden text-xs text-muted sm:block"><%= o.customer.masked_email %></p>
                   <p class="mt-1 sm:hidden"><%= status_badge o.status, label: (o.pending_payment? && o.payment_due_at&.past? ? "Overdue" : nil) %></p></td>
                 <td class="td hidden whitespace-nowrap sm:table-cell"><%= day(o.delivery_slot.date) %> <span class="text-xs text-muted"><%= o.delivery_slot.kind %></span></td>
-                <td class="td hidden md:table-cell"><span class="badge-neutral"><%= o.channel.humanize %></span></td>
+                <td class="td hidden md:table-cell"><span class="badge-neutral"><%= channel_label(o.channel) %></span></td>
                 <td class="td hidden sm:table-cell"><%= status_badge o.status, label: (o.pending_payment? && o.payment_due_at&.past? ? "Overdue" : nil) %></td>
                 <td class="td num font-medium"><%= money(o.total_cents) %></td>
               </tr>

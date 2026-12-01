@@ -64,7 +64,7 @@ module ApplicationHelper
     id = "tip-#{label.parameterize}"
     tag.span(class: "tip relative inline-flex align-middle", data: { controller: "tooltip", action: "mouseenter->tooltip#show focusin->tooltip#show keydown->tooltip#dismiss" }) do
       safe_join([
-        tag.button(type: "button", class: "inline-flex size-4 items-center justify-center rounded-full text-stone-400 hover:text-ink focus-visible:text-ink",
+        tag.button(type: "button", class: "inline-flex size-4 items-center justify-center rounded-full text-stone-500 hover:text-ink focus-visible:text-ink",
                    aria: { label: "About #{label}", describedby: id }) do
           tag.svg(viewBox: "0 0 20 20", fill: "currentColor", class: "size-4", "aria-hidden": true) do
             tag.path("fill-rule": "evenodd", "clip-rule": "evenodd",
@@ -76,15 +76,17 @@ module ApplicationHelper
     end
   end
 
+  def channel_label(channel) = channel.to_s == "b2b" ? "B2B" : channel.to_s.humanize
+
   def money(cents) = number_to_currency(cents.to_i / 100.0, unit: "$", precision: 2)
 
   # Quantities for people: 1.25 kg, 340 g, 4.5 g, 2.9 blocks, "–" for zero.
   def grams(value, unit = "g")
     v = value.to_f
     return "–" if v.zero?
-    return "#{number_with_precision(v / 1000, precision: 2)} kg" if unit == "g" && v.abs >= 1000
+    return "#{number_with_precision(v / 1000, precision: 2, strip_insignificant_zeros: true)} kg" if unit == "g" && v.abs >= 1000
     precision = v.abs >= 100 || v == v.round ? 0 : (unit == "block" || v.abs >= 10 ? 1 : 2)
-    shown = number_with_precision(v, precision:, delimiter: ",")
+    shown = number_with_precision(v, precision:, delimiter: ",", strip_insignificant_zeros: true)
     unit = unit.pluralize if unit == "block" && v != 1
     "#{shown} #{unit}"
   end
@@ -105,11 +107,15 @@ module ApplicationHelper
     tag.span((label || status.to_s.humanize), class: STATUS_BADGES.fetch(status.to_s, "badge-neutral"))
   end
 
-  def page_header(title, subtitle = nil, &actions)
+  # back: [label, path] adds a small "← Orders" link above the title on detail pages.
+  def page_header(title, subtitle = nil, back: nil, &actions)
     content_for(:title, title)
     tag.header(class: "mb-8 flex flex-wrap items-end justify-between gap-4") do
+      back_link = back && link_to(back.last, class: "mb-2 inline-flex items-center gap-1 text-sm text-muted hover:text-ink") do
+        safe_join([ icon(:arrow_left, class: "size-4"), back.first ])
+      end
       safe_join([
-        tag.div { safe_join([ tag.h1(title), (tag.p(subtitle, class: "mt-1 text-sm text-muted") if subtitle) ].compact) },
+        tag.div { safe_join([ back_link, tag.h1(title), (tag.p(subtitle, class: "mt-1 text-sm text-muted") if subtitle) ].compact) },
         (tag.div(class: "flex items-center gap-2", &actions) if actions)
       ].compact)
     end

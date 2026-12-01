@@ -13,7 +13,7 @@
   <nav class="flex flex-1 flex-col gap-0.5 overflow-y-auto">
     <% nav_sections.each do |section| %>
       <% if section[:title] %>
-        <p class="mt-5 mb-1 px-3 text-[11px] font-semibold uppercase tracking-wider text-stone-400 group-data-[collapsed=true]/sidebar:sr-only"><%= section[:title] %></p>
+        <p class="mt-5 mb-1 px-3 text-[11px] font-semibold uppercase tracking-wider text-stone-500 group-data-[collapsed=true]/sidebar:sr-only"><%= section[:title] %></p>
         <hr class="mx-2 my-3 hidden border-line group-data-[collapsed=true]/sidebar:block" aria-hidden="true">
       <% end %>
       <% section[:items].each do |item| %>

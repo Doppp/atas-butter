@@ -1,5 +1,5 @@
 <% o = @order %>
-<%= page_header o.number, "#{o.channel.humanize} order · placed #{l(o.placed_at, format: '%a %-d %b %Y, %H:%M')}" do %>
+<%= page_header o.number, "#{channel_label(o.channel)} order · placed #{l(o.placed_at, format: '%a %-d %b %Y, %H:%M')}", back: [ "Orders", orders_path ] do %>
   <% if o.pending_payment? || o.expired? %>
     <%= button_to "Mark paid", mark_paid_order_path(o), class: "btn-primary", data: { shortcut: "p" }, title: "Mark paid (p)" %>
   <% end %>

@@ -7,7 +7,7 @@
       <% plan["slots"].each do |s| %>
         <% pct = s["capacity"].to_i.zero? ? 100 : (100.0 * s["slabs"].to_f / s["capacity"]) %>
         <li class="px-5 py-3">
-          <div class="flex justify-between text-sm"><span class="font-medium"><%= s["kind"].capitalize %></span><span class="tabular-nums <%= 'font-semibold text-red-700' if pct > 100 %>"><%= s["slabs"].to_f.round(1).to_s.sub(/\.0\z/, "") %> / <%= s["capacity"] %></span></div>
+          <div class="flex justify-between text-sm"><span class="font-medium"><%= s["kind"].capitalize %></span><span class="tabular-nums <%= 'font-semibold text-red-700' if pct > 100 %>"><%= Fmt.qty(s["slabs"]) %> / <%= s["capacity"] %></span></div>
           <div class="meter mt-2"><div class="meter-bar <%= 'bg-red-500' if pct > 100 %>" style="width: <%= [ pct, 100 ].min.round(1) %>%"></div></div>
           <p class="mt-1 text-xs text-muted"><%= s["label"].split(" · ").last %> · <%= pluralize(s["orders"], "order") %></p>
         </li>

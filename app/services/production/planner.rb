@@ -170,7 +170,7 @@ module Production
       demand.slot_loads.each do |l|
         next if l.slabs <= l.slot.capacity_slabs
         @warnings << Warning.new(code: "slot_over_capacity", severity: "high",
-          message: "#{l.slot.label}: #{l.slabs.to_f.round(1)} slab-equivalents booked against a capacity of #{l.slot.capacity_slabs}.")
+          message: "#{l.slot.label}: #{Fmt.qty(l.slabs)} slab-equivalents booked against a capacity of #{l.slot.capacity_slabs}.")
       end
     end
 
@@ -179,7 +179,7 @@ module Production
       supply_ml = batches.sum { |b| b[:buttermilk_ml] }
       return if demand_ml <= supply_ml
       @warnings << Warning.new(code: "buttermilk_short", severity: "medium",
-        message: "Buttermilk: #{demand_ml / 1000} L ordered, but this week's churns yield about #{(supply_ml / 1000).round(1)} L.")
+        message: "Buttermilk: #{demand_ml / 1000} L ordered, but this week's churns yield about #{Fmt.qty(supply_ml / 1000)} L.")
     end
 
     def check_cutoff

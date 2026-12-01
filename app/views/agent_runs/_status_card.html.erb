@@ -7,7 +7,7 @@
       <p class="text-sm font-medium"><%= run.task_label %></p>
       <%= status_badge run.status %>
     </div>
-    <%= link_to "Run log →", agent_run_path(run), class: "text-xs text-muted hover:text-ink", data: { turbo_frame: "_top" } %>
+    <%= link_to "Run log →", agent_run_path(run), class: "run-log-link text-xs text-muted hover:text-ink", data: { turbo_frame: "_top" } %>
   </div>
   <p class="mt-1.5 text-xs text-muted">
     <% if run.status == "queued" %>Waiting for a worker…

@@ -1,7 +1,5 @@
 <% m = @message %>
-<%= page_header m.subject.presence || "Customer message", "#{m.kind.humanize} · #{m.direction == 'inbound' ? 'from' : 'to'} #{m.order.customer.display_name} · #{m.order.number}" do %>
-  <%= link_to "Messages", messages_path, class: "btn-secondary" %>
-<% end %>
+<%= page_header m.subject.presence || "Customer message", "#{m.kind.humanize} · #{m.direction == 'inbound' ? 'from' : 'to'} #{m.order.customer.display_name} · #{m.order.number}", back: [ "Messages", messages_path ] %>
 <div class="grid gap-6 lg:grid-cols-3">
   <section class="card lg:col-span-2">
     <div class="card-header"><h2><%= m.direction == "inbound" ? "Received" : "Email" %></h2><%= status_badge m.status %></div>

@@ -9,11 +9,11 @@
   <% else %>
     <ul class="space-y-2.5 px-5 py-4" aria-label="Flavour mix, horizontal bar chart">
       <% mix.each do |name, v| %>
-        <li class="group grid grid-cols-[6.5rem_1fr] items-center gap-3 outline-none" tabindex="0" aria-label="<%= name %>: <%= v.round(1) %> slabs, <%= (100 * v / total).round %>%">
+        <li class="group grid grid-cols-[6.5rem_1fr] items-center gap-3 outline-none" tabindex="0" aria-label="<%= name %>: <%= Fmt.qty(v) %> slabs, <%= (100 * v / total).round %>%">
           <span class="truncate text-sm"><%= name %></span>
           <div class="relative flex items-center gap-2">
             <div class="h-3.5 shrink-0 rounded-r-[4px] bg-accent-600 transition group-hover:bg-accent-700 group-focus:bg-accent-700" style="width: <%= (85.0 * v / max).round(2) %>%"></div>
-            <span class="text-xs tabular-nums text-muted"><%= v.round(1).to_s.sub(/\.0\z/, "") %></span>
+            <span class="text-xs tabular-nums text-muted"><%= Fmt.qty(v) %></span>
             <span class="pointer-events-none absolute right-0 hidden rounded-md bg-ink px-2 py-1 text-xs text-white group-hover:block group-focus:block"><%= (100 * v / total).round %>% of the run</span>
           </div>
         </li>

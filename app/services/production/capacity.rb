@@ -34,11 +34,11 @@ module Production
         errors << "#{slot.label} is full: #{fmt(existing_slot)} of #{slot.capacity_slabs} slabs booked, this order needs #{fmt(new_eq)}"
       end
       if week_after > limit
-        errors << "The #{friday.strftime('%-d %b')} production run is at its churn limit (#{(week_after / 1000).round(1)} kg of #{(limit / 1000).round(1)} kg butter)"
+        errors << "The #{friday.strftime('%-d %b')} production run is at its churn limit (#{fmt(week_after / 1000)} kg of #{fmt(limit / 1000)} kg butter)"
       end
       Result.new(slot_used: existing_slot + new_eq, slot_capacity: slot.capacity_slabs, week_butter_g: week_after, week_limit_g: limit, errors:)
     end
 
-    def self.fmt(v) = v.to_f.round(1).to_s.sub(/\.0\z/, "")
+    def self.fmt(v) = Fmt.qty(v)
   end
 end

@@ -6,7 +6,7 @@
     <li class="relative flex items-baseline justify-between gap-3 px-4 py-2.5 sm:block sm:py-3.5 <%= 'bg-accent-50' if state == :today %>">
       <span class="absolute inset-y-0 left-0 w-0.5 sm:inset-x-0 sm:bottom-auto sm:h-0.5 sm:w-auto <%= { past: 'bg-stone-300', today: 'bg-accent-500', future: 'bg-transparent' }[state] %>"></span>
       <p class="text-xs font-medium <%= state == :today ? 'text-accent-800' : 'text-muted' %>"><%= day(d, "%a %-d %b") %><%= " · #{s['time']}" if s["time"] %><%= " · today" if state == :today %></p>
-      <p class="mt-0.5 text-sm font-medium leading-snug <%= 'text-stone-400' if state == :past %>"><%= s["label"] %></p>
+      <p class="mt-0.5 text-sm font-medium leading-snug <%= 'text-stone-500' if state == :past %>"><%= s["label"] %></p>
     </li>
   <% end %>
 </ol>

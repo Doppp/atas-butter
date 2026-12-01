@@ -35,7 +35,7 @@ module Agent
         @c["slots"].each do |s|
           next unless s["booked"] > s["capacity"]
           nums = live.select { |o| o["slot"] == s["id"] }.map { |o| o["number"] }
-          out << f("over_capacity", nums, "#{s['label']} is booked to #{s['booked'].round(1)} of #{s['capacity']}.", "review")
+          out << f("over_capacity", nums, "#{s['label']} is booked to #{Fmt.qty(s['booked'])} of #{s['capacity']}.", "review")
         end
         live.group_by { |o| [ o["customer"], o["slot"], o["items"].sort ] }.each_value do |os|
           os.sort_by { |o| o["placed_at"] }.each_cons(2) do |a, b|

@@ -1,7 +1,7 @@
 <%= turbo_stream_from @run %>
-<%= page_header "#{@run.task_label} · run ##{@run.id}", "Provider: #{@run.provider} · #{run_subject_label(@run)} · #{l(@run.created_at, format: '%-d %b %Y, %H:%M:%S')}" %>
+<%= page_header "#{@run.task_label} · run ##{@run.id}", "Provider: #{@run.provider} · #{run_subject_label(@run)} · #{l(@run.created_at, format: '%-d %b %Y, %H:%M:%S')}", back: [ "Agent runs", agent_runs_path ] %>
 
-<div class="mb-6"><%= render "agent_runs/status_card", run: @run %></div>
+<div class="mb-6 [&_.run-log-link]:hidden"><%= render "agent_runs/status_card", run: @run %></div>
 
 <div class="grid gap-6 lg:grid-cols-3">
   <div class="space-y-6 lg:col-span-2">

@@ -11,7 +11,7 @@
     </dl>
     <% if capacity %>
       <div class="border-t border-line px-5 py-3 text-xs">
-        <p class="<%= capacity.ok? ? 'text-muted' : 'font-medium text-red-700' %>">Slot after this order: <%= capacity.slot_used.to_f.round(1) %> / <%= capacity.slot_capacity %> slabs</p>
+        <p class="<%= capacity.ok? ? 'text-muted' : 'font-medium text-red-700' %>">Slot after this order: <%= Fmt.qty(capacity.slot_used) %> / <%= capacity.slot_capacity %> slabs</p>
         <div class="meter mt-1.5"><div class="meter-bar <%= 'bg-red-500' unless capacity.ok? %>" style="width: <%= [ 100.0 * capacity.slot_used / [ capacity.slot_capacity, 1 ].max, 100 ].min.round %>%"></div></div>
       </div>
     <% end %>

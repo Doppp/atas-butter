@@ -1,6 +1,4 @@
-<%= page_header "Import #{l(@batch.created_at, format: '%-d %b %H:%M')}", "#{@batch.source.humanize} · #{@batch.filename}" do %>
-  <%= link_to "All imports", imports_path, class: "btn-secondary" %>
-<% end %>
+<%= page_header "Import #{l(@batch.created_at, format: '%-d %b %H:%M')}", "#{@batch.source.humanize} · #{@batch.filename}", back: [ "Imports", imports_path ] %>
 <section class="mb-6 grid grid-cols-2 gap-4 sm:grid-cols-4">
   <% [ [ "Rows", @batch.rows_count ], [ "Created", @batch.created_count ], [ "Already imported", @batch.skipped_count ], [ "Errors", @batch.row_errors.size ] ].each do |label, v| %>
     <div class="card px-5 py-4"><p class="stat-label"><%= label %></p><p class="stat-value"><%= v %></p></div>

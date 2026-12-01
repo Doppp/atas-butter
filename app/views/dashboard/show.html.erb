@@ -10,7 +10,7 @@
          "Orders for this week's run (delivering #{day(@friday, '%a %-d %b')}) from every channel. Paid and awaiting-payment orders count; cancelled, expired and refunded ones don't." ],
        [ "Revenue this week", money(@revenue_this_week), "paid only",
          "Money from paid orders for this week's run, after promo discounts and including delivery fees. Unpaid orders aren't counted until they're paid." ],
-       [ "Fullest slot", max_slot ? "#{(100 * max_slot[1] / [ max_slot[2], 1 ].max).round}%" : "–", max_slot ? "#{max_slot[0]} · #{max_slot[1].round(1).to_s.sub(/\.0\z/, '')}/#{max_slot[2]}" : "no bookings",
+       [ "Fullest slot", max_slot ? "#{(100 * max_slot[1] / [ max_slot[2], 1 ].max).round}%" : "–", max_slot ? "#{max_slot[0]} · #{Fmt.qty(max_slot[1])}/#{max_slot[2]}" : "no bookings",
          "This week's busiest delivery or pickup slot: butter booked ÷ what the slot can handle. Measured in slab-equivalents: a 50g slab counts 1, a 25g slab ½, and packs or boxes count what's inside. Over 100% means overbooked." ],
        [ "Pending approvals", @pending, "agent proposals",
          "Agent proposals waiting for a decision: production plans, customer messages and anomaly actions. Nothing changes and nothing is sent until someone approves." ],
@@ -61,7 +61,7 @@
         <% @slot_usage.each do |label, used, cap| %>
           <% pct = cap.zero? ? 100 : 100.0 * used / cap %>
           <li>
-            <div class="flex justify-between text-sm"><span><%= label %></span><span class="tabular-nums <%= 'font-semibold text-red-700' if pct > 100 %>"><%= used.round(1).to_s.sub(/\.0\z/, "") %> / <%= cap %></span></div>
+            <div class="flex justify-between text-sm"><span><%= label %></span><span class="tabular-nums <%= 'font-semibold text-red-700' if pct > 100 %>"><%= Fmt.qty(used) %> / <%= cap %></span></div>
             <div class="meter mt-1.5"><div class="meter-bar <%= 'bg-red-500' if pct > 100 %>" style="width: <%= [ pct, 100 ].min.round(1) %>%"></div></div>
           </li>
         <% end %>

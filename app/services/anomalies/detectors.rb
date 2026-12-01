@@ -34,7 +34,7 @@ module Anomalies
       Production::Demand.new(@friday, now: @now).slot_loads.select { |l| l.slabs > l.slot.capacity_slabs }.map do |l|
         numbers = live.select { |o| o.delivery_slot_id == l.slot.id }.map(&:number)
         Finding.new(kind: "over_capacity", severity: "high", order_numbers: numbers, subject: l.slot,
-                    summary: "#{l.slot.label} has #{l.slabs.to_f.round(1)} slab-equivalents booked against #{l.slot.capacity_slabs}.",
+                    summary: "#{l.slot.label} has #{Fmt.qty(l.slabs)} slab-equivalents booked against #{l.slot.capacity_slabs}.",
                     action: "review", fingerprint: "over_capacity:slot:#{l.slot.id}")
       end
     end

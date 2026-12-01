@@ -41,15 +41,19 @@
     <p class="mb-6 rounded-lg bg-accent-50 px-4 py-2.5 text-sm text-accent-800">Includes an approved buffer: <%= @week.buffer.map { |k, v| "+#{v} #{k}" }.join(", ") %>.</p>
   <% end %>
 
-  <% if @plan["warnings"].any? %>
+  <% notes, problems = @plan["warnings"].partition { |w| w["severity"] == "info" } %>
+  <% if problems.any? %>
     <section class="mb-6 card border-accent-200" aria-labelledby="warnings-title">
-      <div class="card-header"><h2 id="warnings-title" class="flex items-center gap-2"><%= icon :alert, class: "size-4 text-accent-600" %> Needs attention</h2><span class="text-xs text-muted"><%= pluralize(@plan["warnings"].size, "item") %></span></div>
+      <div class="card-header"><h2 id="warnings-title" class="flex items-center gap-2"><%= icon :alert, class: "size-4 text-accent-600" %> Needs attention</h2><span class="text-xs text-muted"><%= pluralize(problems.size, "item") %></span></div>
       <ul class="divide-y divide-line">
-        <% @plan["warnings"].each do |w| %>
+        <% problems.each do |w| %>
           <li class="flex items-start gap-3 px-5 py-3 text-sm"><%= status_badge w["severity"] %><span><%= w["message"] %></span></li>
         <% end %>
       </ul>
     </section>
+  <% end %>
+  <% notes.each do |w| %>
+    <p class="mb-4 text-sm text-muted"><%= w["message"] %></p>
   <% end %>
 
   <%= render "timeline", plan: @plan %>

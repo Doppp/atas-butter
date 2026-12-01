@@ -37,8 +37,9 @@ module Agent
       latency = fault == :timeout ? @timeout_ms + rng.rand(400..1200) : rng.rand(@latency)
       sleep([ latency, @timeout_ms ].min / 1000.0) if @simulate_latency
 
-      raise Timeout, "no response within #{@timeout_ms} ms (simulated)" if fault == :timeout
-      raise Error, "503 upstream overloaded (simulated)" if fault == :provider_error
+      # A timeout costs the full wait before the client gives up; an overloaded upstream fails fast.
+      raise Timeout.new("no response within #{@timeout_ms} ms (simulated)", latency_ms: @timeout_ms) if fault == :timeout
+      raise Error.new("503 upstream overloaded (simulated)", latency_ms: rng.rand(40..120)) if fault == :provider_error
 
       Response.new(raw: generator.generate(fault:), latency_ms: latency, meta: { fault: fault&.to_s })
     end

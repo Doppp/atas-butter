@@ -63,7 +63,7 @@ module Agent
           attempts << attempt.merge("errors" => [ "Unparseable output: #{e.message}" ])
           feedback = attempts.last["errors"]
         rescue Provider::Error => e
-          attempts << attempt.merge("latency_ms" => attempt["latency_ms"] || elapsed(started), "provider_error" => e.message,
+          attempts << attempt.merge("latency_ms" => e.latency_ms || elapsed(started), "provider_error" => e.message,
                                     "fault" => (e.is_a?(Provider::Timeout) ? "timeout" : "provider_error"))
           @sleeper.call(0.2 * (2**i)) # backoff before retrying the provider
         end

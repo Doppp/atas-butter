@@ -16,6 +16,17 @@ class Demo::GeneratorTest < ActiveSupport::TestCase
     assert_equal 3, Message.inbound.count
   end
 
+  test "every order has butter, and the outbox shows realistic send times" do
+    generate(with_agent: true)
+    extras = Sku.where(code: %w[BM CR BAG]).ids
+    assert Order.where(channel: "shopify").none? { |o| o.line_items.all? { |l| extras.include?(l.sku_id) } }
+    sent = Message.outbound.where(status: "sent").pluck(:sent_at)
+    assert sent.size > 1
+    assert_equal sent.size, sent.uniq.size, "each message has its own send time"
+    assert sent.all? { |t| t < Time.current }
+    assert Customer.find_by!(name: "Kopi & Co.").business?
+  end
+
   test "is deterministic for a seed" do
     generate
     first = Order.order(:number).pluck(:number, :total_cents, :status)

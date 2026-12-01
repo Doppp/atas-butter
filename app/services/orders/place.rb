@@ -73,6 +73,7 @@ module Orders
       customer = Customer.find_or_create_by!(email:) do |c|
         c.name = @customer_attrs[:name].presence || email.split("@").first
         c.phone = @customer_attrs[:phone]
+        c.business = @channel == "b2b"
       end
       order = Order.new(
         number: @number || next_number, channel: @channel, status: @status, customer:, delivery_slot: @slot,

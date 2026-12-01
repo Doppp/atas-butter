@@ -8,7 +8,14 @@ module Agent
   class Provider
     Response = Data.define(:raw, :latency_ms, :meta)
 
-    class Error < StandardError; end
+    class Error < StandardError
+      attr_reader :latency_ms
+
+      def initialize(message = nil, latency_ms: nil)
+        super(message)
+        @latency_ms = latency_ms
+      end
+    end
     class Timeout < Error; end
 
     def self.build(config = Agent.config)

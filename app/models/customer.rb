@@ -6,7 +6,10 @@ class Customer < ApplicationRecord
 
   # Privacy by default: lists, previews and agent proposals show masked details.
   # Full contact details appear only on an order page, on request, and the reveal is logged.
+  # Business names (B2B accounts) aren't personal data, so they show in full; their contacts stay masked.
   def display_name
+    return name if business?
+
     first, *rest = name.to_s.split
     [ first, rest.last&.first&.then { |i| "#{i}." } ].compact.join(" ")
   end

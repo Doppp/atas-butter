@@ -41,6 +41,7 @@ class Agent::ProductionPlanTaskTest < ActiveSupport::TestCase
     run = runner(:timeout, :provider_error, :malformed).run(:production_plan, @week)
     assert_equal "fallback", run.status
     assert_equal %w[timeout provider_error malformed], run.injected_faults
+    assert_equal Agent.config[:timeout_ms], run.attempts.first["latency_ms"], "a timeout records the full wait"
     proposal = run.proposals.sole
     assert proposal.from_fallback
     assert_empty proposal.payload["buffer"]

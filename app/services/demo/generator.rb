@@ -147,9 +147,16 @@ module Demo
 
     def random_items
       lines = weighted(LINES_PER_ORDER)
-      Array.new(lines) { random_line }.group_by { |l| [ l[:sku], l[:components] ] }.map do |(sku, components), ls|
+      # Every order has butter in it; extras (bags, buttermilk) only ride along.
+      Array.new(lines) { |i| i.zero? ? random_butter_line : random_line }.group_by { |l| [ l[:sku], l[:components] ] }.map do |(sku, components), ls|
         { sku:, quantity: ls.sum { |l| l[:quantity] }, components: }.compact
       end
+    end
+
+    def random_butter_line
+      line = random_line
+      line = random_line while %w[BM CR BAG].include?(line[:sku])
+      line
     end
 
     def random_line
@@ -189,9 +196,11 @@ module Demo
       # 5. One-per-customer promo used twice: Shopify applied it, so the import bypassed our check.
       promo_twice(@customers[100], slots["pickup"], base)
 
-      # 6. B2B order pushed over the pickup slot's capacity with an override.
-      place(customer: { name: "Kopi & Co. (demo cafe)", email: "orders@kopi-and-co.example.com", postcode: "238823" },
-            slot: slots["pickup"], items: [ { sku: "SA-50", quantity: 60 }, { sku: "KB-50", quantity: 40 } ], placed_at: base + 3.days,
+      # 6. B2B order pushed over the pickup slot's capacity with an override (sized to overshoot by ~10).
+      room = Production::Capacity.check(slot: slots["pickup"], slabs: {}).slot_remaining.to_i
+      sa = [ (room + 10) * 3 / 5, 20 ].max
+      place(customer: { name: "Kopi & Co.", email: "orders@kopi-and-co.example.com", postcode: "238823" },
+            slot: slots["pickup"], items: [ { sku: "SA-50", quantity: sa }, { sku: "KB-50", quantity: [ room + 10 - sa, 20 ].max } ], placed_at: base + 3.days,
             status: "paid", channel: "b2b", override_reason: "Standing cafe order; agreed before the slot filled")
       @stats[:planted_kinds] = 6
     end
@@ -244,6 +253,12 @@ module Demo
         else
           Agent::Decision.approve!(proposal, by: "Ops (demo)")
         end
+        # Approved a few minutes after drafting, so the outbox shows realistic send times.
+        decided = order.placed_at + (10 + 7 * i).minutes
+        proposal.reload.update_columns(decided_at: decided)
+        message = proposal.subject
+        message.update_columns(created_at: order.placed_at + 4.minutes, updated_at: decided,
+                               sent_at: (decided if message.sent_at)) if message.is_a?(Message)
       end
 
       # Customer issues from last week's deliveries, with replies drafted.
